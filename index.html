@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>prep · interview theory workbooks</title>
+    <meta name="description" content="Three interview workbooks with hidden answer keys, a night-before cheat sheet, a page of AWS limits that changed, and a hybrid retrieval widget that answers from the workbooks." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' font-weight='bold' fill='%234cc2ff' text-anchor='middle'%3Epr%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="engine.js" defer></script>
+    <script src="rag.js" defer></script>
+    <script src="widget.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation">☰</button>
+      <a class="brand" href="#/">prep<span>.</span></a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#/">Overview</a>
+        <a href="#/book/python">Workbooks</a>
+        <a href="#/cheatsheet">Cheat sheet</a>
+        <a href="#/aws-limits">AWS limits</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="search-btn" type="button" aria-label="Search the workbooks">
+          <span class="btn-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="icon-btn" id="debug-btn" type="button" aria-pressed="false" aria-label="Toggle the retrieval debug inspector" hidden>
+          <span class="btn-label">RAG debug</span>
+        </button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch colour theme">Light</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Workbook navigation">
+        <div class="side-progress">
+          <div class="label"><span>Progress</span><strong id="progress-label">0 / 73 drills</strong></div>
+          <div class="bar"><i id="progress-fill"></i></div>
+        </div>
+        <nav id="side-nav" aria-label="Modules"></nav>
+      </aside>
+
+      <main class="main" id="main">
+        <div class="page-head">
+          <h1>Loading the workbooks…</h1>
+          <p class="lede">Three books, three answer keys, one cheat sheet.</p>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="search-overlay" hidden>
+      <div class="search-box" role="dialog" aria-modal="true" aria-label="Search the workbooks">
+        <input id="search-input" type="search" placeholder="Search modules, drills, cheat sheet and AWS limits" autocomplete="off" spellcheck="false" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="debug-drawer" hidden aria-label="Retrieval debug inspector">
+      <div class="drawer-head">
+        <h2>RAG debug inspector</h2>
+        <button class="icon-btn" id="debug-close" type="button" aria-label="Close the debug inspector">Close</button>
+      </div>
+      <div class="drawer-body" id="debug-body">
+        <div class="debug-note">Ask the widget a question and the retrieval trace appears here: the tokenised query, every candidate chunk with its BM25, cosine and RRF scores, which chunks were selected, and the citation ids.</div>
+      </div>
+    </aside>
+
+    <noscript>
+      <p style="padding: 24px">This page renders the workbooks in your browser. Turn JavaScript on to read them.</p>
+    </noscript>
+  </body>
+</html>
