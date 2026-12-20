@@ -4,7 +4,7 @@
 
   var PKEY = 'prep.progress.v1';
   var TKEY = 'prep.theme';
-  var TOTAL_DRILLS = 73;
+  var TOTAL_DRILLS = 91;
 
   var state = {
     manifest: null,
@@ -145,7 +145,12 @@
       html += '<a class="nav-book-title" href="#/book/' + book.key + '" data-nav-link>' +
         '<span class="num">' + book.num + '</span><span>' + esc(book.short) + '</span></a>';
       html += '<ul class="nav-modules">';
+      var group = null;
       book.modules.forEach(function (mod) {
+        if (mod.group && mod.group !== group) {
+          group = mod.group;
+          html += '<li class="nav-group"><span>' + esc(group) + '</span></li>';
+        }
         html += '<li><a href="#/book/' + book.key + '/m/' + mod.slug + '" data-nav-link data-key="' +
           esc(moduleKey(book.key, mod.slug)) + '" title="' + esc(mod.title) + '">' +
           '<span class="mid">' + esc(mod.id) + '</span>' +
@@ -190,12 +195,12 @@
       '<div class="meta"><span class="pill accent">' + m.totals.modules + ' modules</span>' +
       '<span class="pill">' + m.totals.drills + ' drills</span>' +
       '<span class="pill">' + m.totals.drills + ' answer-key entries</span>' +
-      '<span class="pill">259 indexed chunks</span></div></div>';
+      '<span class="pill">297 indexed chunks</span></div></div>';
 
     html += '<div class="stat-grid">' +
       '<div class="stat"><div class="n">' + countDoneDrills() + '</div><div class="k">drills done</div></div>' +
       '<div class="stat"><div class="n">' + m.totals.drills + '</div><div class="k">drills total</div></div>' +
-      '<div class="stat"><div class="n">18</div><div class="k">modules</div></div>' +
+      '<div class="stat"><div class="n">' + m.totals.modules + '</div><div class="k">modules</div></div>' +
       '<div class="stat"><div class="n">6</div><div class="k">AWS limits that moved</div></div>' +
       '</div>';
 
@@ -247,12 +252,19 @@
       '<span class="pill">' + data.module_count + ' modules</span>' +
       '<span class="pill">' + data.drill_count + ' drills</span></div></div>';
 
-    html += '<h2>Modules</h2><div class="cards">';
+    var group = null;
     data.modules.forEach(function (mod) {
       var done = 0;
       mod.drills.forEach(function (drill) {
         if (isDone('drill', drillKey(key, drill.id))) done++;
       });
+      if (mod.group && mod.group !== group) {
+        group = mod.group;
+        html += '<h2 class="group-head">' + esc(group) + '</h2><div class="cards">';
+      } else if (!group) {
+        group = '';
+        html += '<h2>Modules</h2><div class="cards">';
+      }
       html += '<a class="card" href="' + mod.route + '">' +
         '<div class="card-num">Module ' + esc(mod.id) + '</div>' +
         '<h3>' + esc(mod.title) + '</h3>' +
@@ -279,6 +291,7 @@
       '<span>' + esc(mod.id) + '</span></div>';
     html += '<div class="page-head"><h1>' + esc(mod.id) + ' &nbsp;' + esc(mod.title) + '</h1>' +
       '<div class="meta"><span class="pill accent">' + esc(book.short) + '</span>' +
+      (mod.group ? '<span class="pill group-pill">' + esc(mod.group) + '</span>' : '') +
       '<span class="pill">' + mod.drills.length + ' drills</span>' +
       '<span class="pill" id="module-done-pill">' + done + ' done</span></div></div>';
 
@@ -614,7 +627,7 @@
     function run(query) {
       var terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(function (t) { return t.length > 1; });
       if (!terms.length) {
-        results.innerHTML = '<div class="search-empty">Type to search all 18 modules, 73 drills, the cheat sheet and the limits page.</div>';
+        results.innerHTML = '<div class="search-empty">Type to search all ' + (state.manifest ? state.manifest.totals.modules : '') + ' modules, ' + (state.manifest ? state.manifest.totals.drills : '') + ' drills, the cheat sheet and the limits page.</div>';
         return;
       }
       var scored = [];
