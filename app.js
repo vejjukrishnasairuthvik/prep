@@ -808,6 +808,55 @@
     body.innerHTML = html;
   }
 
+  /* Ask the worker for a generative answer over the chunks the local gate
+     approved. Resolves to null on any problem, so the caller keeps the local
+     answer: unset, unreachable, slower than 8 s, or a 429. */
+  function askWorker(remote, question, localPayload, mode) {
+    var ids = (localPayload.citations || []).slice(0, 5).map(function (cite) { return cite.id; });
+    if (!ids.length) return Promise.resolve(null);
+    return window.PrepRAG.unitTexts(ids).then(function (chunks) {
+      if (!chunks.length) return null;
+      return postWorker(remote, question, chunks, mode, localPayload);
+    });
+  }
+
+  function postWorker(remote, question, chunks, mode, localPayload) {
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 8000);
+    return fetch(remote, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question: question, chunks: chunks, mode: mode === 'interview' ? 'interview' : 'beginner' }),
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (body) {
+      if (!body || !body.answer || !body.grounded) return null;
+      var byId = {};
+      (localPayload.citations || []).forEach(function (cite) { byId[cite.id] = cite; });
+      return {
+        answer: body.answer,
+        citations: (body.citations || []).map(function (id) {
+          return byId[id] || { id: id, title: id, snippet: '', book: '', module: '' };
+        }),
+        grounded: true,
+        provider: body.provider_used,
+        model: body.model_used,
+        debug: {
+          provider_used: body.provider_used,
+          model_used: body.model_used,
+          fallback_used: Boolean(body.fallback_used),
+          attempts: (body.debug && body.debug.attempts) || []
+        }
+      };
+    }).catch(function () {
+      clearTimeout(timer);
+      return null;
+    });
+  }
+
   function initRag() {
     if (!window.PrepRAG || !window.SiteRagWidget) return;
     var debugBtn = document.getElementById('debug-btn');
@@ -846,14 +895,28 @@
           'reserved vs provisioned concurrency'
         ],
         debug: true,
+        mode: 'beginner',
         onResponse: function (result) {
           if (result && result.payload && result.payload.debug) renderDebug(result.payload.debug);
         }
       };
       if (remote) {
-        // Worker mode: the widget posts to /api/chat on the host you configured.
-        shared.apiUrl = remote;
-        shared.subtitle = stats.chunks + ' chunks · worker answers';
+        // Worker mode. The worker gets the question and the chunks the local
+        // gate already approved, and anything short of a grounded answer falls
+        // straight back to the in-browser extractive answer: a blank, dead,
+        // slow or rate-limited worker must never break the chat.
+        shared.subtitle = stats.chunks + ' chunks · worker answers, local fallback';
+        shared.localAnswer = function (message) {
+          return window.PrepRAG.query(message).then(function (payload) {
+            if (payload.debug) renderDebug(payload.debug);
+            if (!payload.grounded) return payload; // refused locally: spend no tokens
+            return askWorker(remote, message, payload, shared.mode).then(function (remotePayload) {
+              if (!remotePayload) return payload;
+              if (remotePayload.debug) renderDebug(remotePayload.debug);
+              return remotePayload;
+            });
+          });
+        };
       } else {
         shared.subtitle = stats.chunks + ' chunks · hybrid search · no backend';
         shared.localAnswer = function (message) {
@@ -864,7 +927,34 @@
         };
       }
       var instance = window.SiteRagWidget.mount(shared);
-      if (instance && instance.host) instance.host.classList.add('prep-rag-host');
+      if (instance && instance.host) {
+        instance.host.classList.add('prep-rag-host');
+        if (remote) {
+          // Beginner / Interview switch. It only changes the instruction the
+          // worker sends; the retrieval and the refusal gate are identical.
+          var root = instance.host.shadowRoot || instance.host;
+          var head = root.querySelector('.head');
+          if (head) {
+            var toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'mode-toggle';
+            var paint = function () {
+              var interview = shared.mode === 'interview';
+              toggle.textContent = interview ? 'Interview' : 'Beginner';
+              toggle.title = interview
+                ? 'Interview mode: three or four spoken sentences, each claim cited'
+                : 'Beginner mode: simple words and one tiny example';
+              toggle.setAttribute('aria-pressed', interview ? 'true' : 'false');
+            };
+            toggle.addEventListener('click', function () {
+              shared.mode = shared.mode === 'interview' ? 'beginner' : 'interview';
+              paint();
+            });
+            paint();
+            head.appendChild(toggle);
+          }
+        }
+      }
     }).catch(function (err) {
       var subtitle = document.getElementById('rag-status');
       if (subtitle) subtitle.textContent = 'index unavailable: ' + err.message;
