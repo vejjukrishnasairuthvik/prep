@@ -204,6 +204,22 @@ code, kbd, pre { font-family: var(--mono); }
 .nav-modules a[data-done="true"] .tick { opacity: 1; }
 .nav-modules a[data-done="true"] .mtitle { color: var(--muted); }
 
+/* Track labels: Level 0 sits above the advanced modules, in both the sidebar
+   and the book page, so the beginner material is visibly a separate track. */
+.nav-modules .nav-group {
+  margin: 10px 0 2px;
+  padding: 0 8px 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  list-style: none;
+}
+.nav-modules .nav-group:first-child { margin-top: 4px; }
+.group-head { margin-top: 26px; }
+.group-head:first-of-type { margin-top: 6px; }
+.pill.group-pill { background: var(--panel-2); color: var(--muted); }
+
 /* ---------------------------------------------------------------- main */
 .main {
   flex: 1;
