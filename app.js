@@ -707,11 +707,12 @@
         '<td>' + (cand.bm25 == null ? '-' : Number(cand.bm25).toFixed(2)) + '</td>' +
         '<td>' + (cand.vector == null ? '-' : Number(cand.vector).toFixed(3)) + '</td>' +
         '<td>' + (cand.rrf == null ? '-' : Number(cand.rrf).toFixed(4)) + '</td>' +
-        '<td>' + esc(cand.rank_bm25) + '/' + esc(cand.rank_vector) + '</td></tr>';
+        '<td>' + (cand.rank_bm25 ? esc(cand.rank_bm25) : '&ndash;') + '/' + (cand.rank_vector ? esc(cand.rank_vector) : '&ndash;') + '</td></tr>';
     });
     html += '</tbody></table>';
     html += '<div class="debug-note">Selected for the answer: ' + (debug.selected || []).map(esc).join(', ') +
-      '. Scores are BM25 over the pre-built term statistics, cosine over the stored 256-dimension hashed embeddings, and RRF (k=60) fusing the two rank lists. ' +
+      '. Scores are BM25 over the pre-built term statistics, cosine over the stored 256-dimension hashed embeddings, and RRF (k=60) fusing the two rank lists, weighted 1 for the lexical list and 0.45 for the vector list. ' +
+      'The rank column is the position in each of those two lists, so the rrf column is exactly 1/(60+lexical rank) + 0.45/(60+vector rank). ' +
       (debug.index ? 'Index: ' + debug.index.chunks + ' chunks, built in ' + debug.index.buildMs + ' ms. ' : '') +
       'Nothing leaves the browser.</div>';
     body.innerHTML = html;
@@ -742,10 +743,11 @@
     window.PrepRAG.ready().then(function () {
       var stats = window.PrepRAG.status().stats;
       var subtitle = stats.chunks + ' chunks &middot; hybrid BM25 + cosine &middot; no backend';
-      var instance = window.SiteRagWidget.mount({
-        tenant: 'prep',
+      var hostConfig = window.PREP_CONFIG || {};
+      var remote = String(hostConfig.ragApiUrl || '').trim();
+      var shared = {
+        tenant: hostConfig.tenant || 'prep',
         title: 'Ask the workbooks',
-        subtitle: stats.chunks + ' chunks · hybrid search · no backend',
         accent: '#2f6fed',
         suggestions: [
           'visibility timeout and duplicate messages',
@@ -754,16 +756,24 @@
           'reserved vs provisioned concurrency'
         ],
         debug: true,
-        localAnswer: function (message) {
+        onResponse: function (result) {
+          if (result && result.payload && result.payload.debug) renderDebug(result.payload.debug);
+        }
+      };
+      if (remote) {
+        // Worker mode: the widget posts to /api/chat on the host you configured.
+        shared.apiUrl = remote;
+        shared.subtitle = stats.chunks + ' chunks · worker answers';
+      } else {
+        shared.subtitle = stats.chunks + ' chunks · hybrid search · no backend';
+        shared.localAnswer = function (message) {
           return window.PrepRAG.query(message).then(function (payload) {
             if (payload.debug) renderDebug(payload.debug);
             return payload;
           });
-        },
-        onResponse: function (result) {
-          if (result && result.payload && result.payload.debug) renderDebug(result.payload.debug);
-        }
-      });
+        };
+      }
+      var instance = window.SiteRagWidget.mount(shared);
       if (instance && instance.host) instance.host.classList.add('prep-rag-host');
     }).catch(function (err) {
       var subtitle = document.getElementById('rag-status');
