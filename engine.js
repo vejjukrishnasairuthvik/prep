@@ -41,37 +41,16 @@ function stem(token) {
   return token;
 }
 
-/**
- * Domain vocabulary folding, applied to BOTH the corpus and the query.
- *
- * Visitors do not use the words a business writes down: they ask "how much
- * does it cost" against a page headed "Fees", or "who teaches Physics" against
- * a line that says "taught by". Folding those variants onto one canonical term
- * is cheap, deterministic, and improves BM25 more than a fancier ranker would.
- * Keep this table in sync with pipeline/ingest.py.
+/*
+ * No synonym folding. An earlier revision of this engine carried a vocabulary
+ * table inherited from a clinic demo (doctor -> dentist, cost -> fee,
+ * where -> location). On a corpus of interview notes it did active damage:
+ * folding "where" onto "location" meant a query about a SQL WHERE clause could
+ * not match the word WHERE, and folding "time" onto "timing" flattened the
+ * distinction between a timeout and a timing budget. Tokenisation is now
+ * exactly the stopword list plus plural folding, on both sides of the corpus
+ * boundary, so a term in a query is the term the index holds.
  */
-const SYNONYMS = {
-  cost: 'fee', price: 'fee', pricing: 'fee', charge: 'fee', rate: 'fee', rupees: 'fee',
-  hour: 'timing', time: 'timing', schedule: 'timing', timing: 'timing', timetable: 'timing',
-  teache: 'teach', teacher: 'teach', taught: 'teach', teaching: 'teach', faculty: 'teach', professor: 'teach',
-  doctor: 'dentist', dentist: 'dentist', dental: 'dentist',
-  address: 'location', direction: 'location', location: 'location',
-  children: 'child', kid: 'child',
-  appointment: 'book', booking: 'book', book: 'book',
-  park: 'parking', parking: 'parking',
-  bus: 'transport', transport: 'transport', travel: 'transport',
-  accommodation: 'hostel', hostel: 'hostel', pg: 'hostel',
-  cancel: 'cancel', cancellation: 'cancel', reschedule: 'cancel',
-  // Interrogatives are kept (not stopped) and folded onto the intent they ask
-  // about: "where is the clinic" is a location question even though neither
-  // word appears in the location section.
-  where: 'location', when: 'timing',
-};
-
-/** Fold a stemmed token onto its canonical form. */
-function canonical(token) {
-  return SYNONYMS[token] || token;
-}
 
 /**
  * Lowercase -> split on non-alphanumerics -> drop stopwords -> fold plurals ->
@@ -84,7 +63,7 @@ function tokenize(text) {
   for (const raw of String(text ?? '').toLowerCase().split(/[^a-z0-9]+/)) {
     if (!raw) continue;
     if (STOPWORDS.has(raw)) continue;
-    const t = canonical(stem(raw));
+    const t = stem(raw);
     if (t.length < 2) continue;
     out.push(t);
   }
@@ -426,6 +405,6 @@ function screenInjection(text) {
 }
 
 
-window.PrepRAGEngine = { tokenize, termFrequencies, sentences, slugify, stem, canonical, STOPWORDS, SYNONYMS, scoreBm25, idf, K1, B, embedTokens, cosine, EMBEDDING_DIM, hash32, fuse, RRF_K, retrieve, screenInjection };
+window.PrepRAGEngine = { tokenize, termFrequencies, sentences, slugify, stem, STOPWORDS, scoreBm25, idf, K1, B, embedTokens, cosine, EMBEDDING_DIM, hash32, fuse, RRF_K, retrieve, screenInjection };
 
 })();
