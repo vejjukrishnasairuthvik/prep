@@ -249,6 +249,11 @@
       '</div>';
 
     if (start) {
+      var firstLesson = start.modules[0];
+      html += '<a class="start-here-card" href="#/book/start/m/' + esc(firstLesson.slug) + '">' +
+        '<span class="shc-kicker">New here?</span>' +
+        '<span class="shc-title">Start with Track 1, Lesson 1 &rarr;</span>' +
+        '<span class="shc-sub">' + esc(firstLesson.title) + ' &middot; no prior syntax assumed</span></a>';
       html += '<h2>Track 1 &middot; Start Here</h2>' +
         '<a class="card card-start" href="#/book/start">' +
         '<div class="card-num">Track 1</div>' +
