@@ -276,6 +276,16 @@
     return { answer: text, citations: [], grounded: false, refusal_reason: reason, debug: debug, contact: null, message: message };
   }
 
+  /** Full text for unit ids, for callers that need more than a snippet. */
+  function unitTexts(ids) {
+    return load().then(function (bundle) {
+      return (ids || []).map(function (id) {
+        var unit = bundle.byId[id];
+        return unit ? { id: id, text: String(unit.text || '').slice(0, 1200) } : null;
+      }).filter(Boolean);
+    });
+  }
+
   function query(message) {
     var text = String(message || '').trim();
     var started = Date.now();
@@ -485,7 +495,7 @@
 
   root.PrepRAG = {
     ready: load,
-    query: query,
+    query: query, unitTexts: unitTexts,
     lastDebug: function () { return state.lastDebug; },
     status: function () { return { status: state.status, error: state.error, stats: state.stats }; },
   };
