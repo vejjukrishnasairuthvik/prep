@@ -53,8 +53,13 @@
     return out;
   }
 
-  // This index holds study notes, not a document generator.
-  var OFF_SCOPE = /\b(cover letter|curriculum vitae|my resume|my cv)\b/i;
+  // No list of forbidden phrases lives here. The gate is derived from the
+  // corpus: a question is answerable when its own words are distinctive in
+  // these notes, so a topic they never cover fails on the evidence instead of
+  // on a string somebody had to think of in advance.
+  var DISTINCTIVE_SHARE = 0.12;      // a term in <= 12% of chunks is distinctive
+  var MIN_WEIGHTED_COVERAGE = 0.55;  // IDF-weighted share of known terms
+  var MIN_DISTINCTIVE_SHARE = 0.5;   // half the question's rare words must be in it
 
   var state = {
     status: 'idle',
@@ -300,7 +305,7 @@
       // fusion below is the only thing that decides the order.
       var rare = tokens.filter(function (t) {
         var df = index.df[t] || 0;
-        return df > 0 && df <= Math.max(3, Math.round(0.12 * index.N));
+        return df > 0 && df <= Math.max(3, Math.round(DISTINCTIVE_SHARE * index.N));
       });
       var bm25List = retrieval.candidates
         .map(function (c) {
@@ -396,15 +401,52 @@
       }
 
       var weak = top.vector < 0.2 && top.bm25 < 1.5;
-      var lowCoverage = wcover < 0.55;
-      var offTopic = lowCoverage || (cover < 0.5 && top.bm25 < 2.5) || OFF_SCOPE.test(text);
+      var lowCoverage = wcover < MIN_WEIGHTED_COVERAGE;
+      // The general gate, in one line: the question has to share at least one
+      // term that is distinctive in this corpus (present, and in no more than
+      // 12% of the chunks), and the IDF-weighted share of its terms that the
+      // corpus knows has to clear 0.55. A question about a topic the notes
+      // never cover shares no distinctive term, however many common words it
+      // borrows, so it refuses without any phrase list.
+      var distinctive = rare.length;
+      // Presence somewhere in the corpus is not enough: the best-matching
+      // passage itself has to share one of those distinctive terms. That is
+      // what separates "why does a mutable default argument break" (the top
+      // chunk contains "mutable") from "write me a cover letter for a python
+      // role" (every word of it occurs somewhere in these notes, but the top
+      // chunk matched on the common ones only).
+      var topUnit = bundle.byId[top.id];
+      // The gate, in one rule: the passage we are about to quote has to share
+      // at least half of the question's distinctive words, where distinctive
+      // means present in this corpus and in no more than 12% of its chunks.
+      // "Why does a mutable default argument break" shares mutable and
+      // argument with the chunk it quotes; "write me a cover letter for a
+      // python role" shares only write and cover, which are common enough to
+      // carry no weight, so it refuses. No phrase list is involved: the test
+      // is the corpus's own term statistics.
+      var topDistinctive = 0;
+      if (topUnit && topUnit.terms) {
+        for (var d = 0; d < rare.length; d++) if (topUnit.terms[rare[d]]) topDistinctive++;
+      }
+      var distinctiveShare = rare.length ? topDistinctive / rare.length : 0;
+      var offTopic = lowCoverage || !rare.length
+        || distinctiveShare < MIN_DISTINCTIVE_SHARE || (cover < 0.5 && top.bm25 < 2.5);
       if (weak || offTopic) {
         debug.gate = {
           verdict: 'refuse',
           reason: 'off_topic',
           weak_semantic: weak,
           low_coverage: lowCoverage,
-          thresholds: { vector: 0.2, bm25: 1.5, weighted_coverage: 0.55 },
+          distinctive_terms: rare,
+          distinctive_terms_in_top: topDistinctive,
+          distinctive_share_in_top: Math.round(distinctiveShare * 1000) / 1000,
+          thresholds: {
+            vector: 0.2,
+            bm25: 1.5,
+            weighted_coverage: MIN_WEIGHTED_COVERAGE,
+            distinctive_share: DISTINCTIVE_SHARE,
+            distinctive_share_in_top: MIN_DISTINCTIVE_SHARE,
+          },
         };
         return finish(refusal('off_topic', debug, text));
       }
