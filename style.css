@@ -622,3 +622,19 @@ footer.site {
 }
 .mode-toggle:hover { border-color: var(--accent, #4cc2ff); color: var(--accent, #4cc2ff); }
 .mode-toggle[aria-pressed="true"] { border-color: var(--accent, #4cc2ff); color: var(--accent, #4cc2ff); }
+
+/* "New here?" landing card */
+.start-here-card {
+  display: block;
+  margin: 22px 0 8px;
+  padding: 18px 22px;
+  border: 1px solid var(--accent, #4cc2ff);
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(180deg, rgba(76,194,255,.10), rgba(76,194,255,0));
+}
+.start-here-card:hover { background: linear-gradient(180deg, rgba(76,194,255,.18), rgba(76,194,255,.02)); }
+.shc-kicker { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--accent, #4cc2ff); }
+.shc-title { display: block; margin: 4px 0 2px; font-size: 19px; font-weight: 650; }
+.shc-sub { display: block; font-size: 13px; color: var(--muted, #7d8b9a); }
