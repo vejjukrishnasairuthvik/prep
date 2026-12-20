@@ -1,103 +1,229 @@
 {
  "books": [
   {
+   "key": "start",
+   "num": 0,
+   "track": 1,
+   "short": "Start Here",
+   "title": "producer",
+   "blurb": "Plain-English lessons from first principles: Python by hand, then SQL, then what AWS actually is.",
+   "modules": [
+    {
+     "id": "1A.1",
+     "slug": "1a-1",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Variables, data types, input/output and f-strings",
+     "drills": 3
+    },
+    {
+     "id": "1A.2",
+     "slug": "1a-2",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Conditions: if, elif, else and the comparison operators",
+     "drills": 3
+    },
+    {
+     "id": "1A.3",
+     "slug": "1a-3",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Strings: indexing, slicing and the five methods you actually need",
+     "drills": 3
+    },
+    {
+     "id": "1A.4",
+     "slug": "1a-4",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Lists and loops: for, while, range, enumerate",
+     "drills": 3
+    },
+    {
+     "id": "1A.5",
+     "slug": "1a-5",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Dictionaries and sets: lookups, counting and membership",
+     "drills": 3
+    },
+    {
+     "id": "1A.6",
+     "slug": "1a-6",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Functions: def, parameters, defaults, return versus print",
+     "drills": 3
+    },
+    {
+     "id": "1A.7",
+     "slug": "1a-7",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Comprehensions, sorting with key= and tuples",
+     "drills": 3
+    },
+    {
+     "id": "1A.8",
+     "slug": "1a-8",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Files, JSON and CSV",
+     "drills": 3
+    },
+    {
+     "id": "1A.9",
+     "slug": "1a-9",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Error handling: try, except, else, finally and reading a traceback",
+     "drills": 3
+    },
+    {
+     "id": "1A.10",
+     "slug": "1a-10",
+     "group": "1A · Python from scratch to backend basics",
+     "title": "Talking to APIs and writing your first class",
+     "drills": 3
+    },
+    {
+     "id": "1B.1",
+     "slug": "1b-1",
+     "group": "1B · SQL step by step",
+     "title": "Tables, rows, columns, primary keys and foreign keys",
+     "drills": 2
+    },
+    {
+     "id": "1B.2",
+     "slug": "1b-2",
+     "group": "1B · SQL step by step",
+     "title": "Basic queries: SELECT, WHERE, ORDER BY, LIMIT, DISTINCT",
+     "drills": 2
+    },
+    {
+     "id": "1B.3",
+     "slug": "1b-3",
+     "group": "1B · SQL step by step",
+     "title": "NULL and CASE WHEN",
+     "drills": 2
+    },
+    {
+     "id": "1B.4",
+     "slug": "1b-4",
+     "group": "1B · SQL step by step",
+     "title": "Grouping and aggregates: COUNT, SUM, AVG, GROUP BY, HAVING",
+     "drills": 2
+    },
+    {
+     "id": "1B.5",
+     "slug": "1b-5",
+     "group": "1B · SQL step by step",
+     "title": "Joins, visualised",
+     "drills": 2
+    },
+    {
+     "id": "1B.6",
+     "slug": "1b-6",
+     "group": "1B · SQL step by step",
+     "title": "Subqueries, CTEs and a first window function",
+     "drills": 2
+    },
+    {
+     "id": "1C.1",
+     "slug": "1c-1",
+     "group": "1C · AWS basics before architecture",
+     "title": "IAM: who is allowed to do what",
+     "drills": 2
+    },
+    {
+     "id": "1C.2",
+     "slug": "1c-2",
+     "group": "1C · AWS basics before architecture",
+     "title": "S3: buckets, keys and the things people get wrong",
+     "drills": 2
+    },
+    {
+     "id": "1C.3",
+     "slug": "1c-3",
+     "group": "1C · AWS basics before architecture",
+     "title": "Lambda: functions that run on demand",
+     "drills": 2
+    },
+    {
+     "id": "1C.4",
+     "slug": "1c-4",
+     "group": "1C · AWS basics before architecture",
+     "title": "DynamoDB: a table that is asked by key",
+     "drills": 2
+    },
+    {
+     "id": "1C.5",
+     "slug": "1c-5",
+     "group": "1C · AWS basics before architecture",
+     "title": "SQS, SNS and EventBridge: the three ways to hand work on",
+     "drills": 2
+    },
+    {
+     "id": "1C.6",
+     "slug": "1c-6",
+     "group": "1C · AWS basics before architecture",
+     "title": "CloudWatch and a first outage triage",
+     "drills": 2
+    }
+   ],
+   "drill_count": 54,
+   "module_count": 22
+  },
+  {
    "key": "python",
    "num": 1,
+   "track": 2,
    "short": "Python Internals",
    "title": "Book 1: Python Internals & Backend Engineering",
    "blurb": "Memory model, functions, generators, data structures, concurrency, HTTP.",
    "modules": [
     {
-     "id": "0.1",
-     "slug": "0-1",
-     "group": "Level 0: Python Foundations",
-     "title": "Variables, strings, numbers and if/elif/else",
-     "drills": 3
-    },
-    {
-     "id": "0.2",
-     "slug": "0-2",
-     "group": "Level 0: Python Foundations",
-     "title": "Lists and loops",
-     "drills": 3
-    },
-    {
-     "id": "0.3",
-     "slug": "0-3",
-     "group": "Level 0: Python Foundations",
-     "title": "Dictionaries and sets",
-     "drills": 3
-    },
-    {
-     "id": "0.4",
-     "slug": "0-4",
-     "group": "Level 0: Python Foundations",
-     "title": "Functions, parameters, return and scope",
-     "drills": 3
-    },
-    {
-     "id": "0.5",
-     "slug": "0-5",
-     "group": "Level 0: Python Foundations",
-     "title": "Files, JSON, CSV and try/except",
-     "drills": 3
-    },
-    {
-     "id": "0.6",
-     "slug": "0-6",
-     "group": "Level 0: Python Foundations",
-     "title": "One API call with requests",
-     "drills": 3
-    },
-    {
      "id": "1.1",
      "slug": "1-1",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Memory Model & Mutability",
      "drills": 4
     },
     {
      "id": "1.2",
      "slug": "1-2",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Functions, Closures & Decorators",
      "drills": 4
     },
     {
      "id": "1.3",
      "slug": "1-3",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Iterators & Generators",
      "drills": 4
     },
     {
      "id": "1.4",
      "slug": "1-4",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Built-in Data Structures Under the Hood",
      "drills": 4
     },
     {
      "id": "1.5",
      "slug": "1-5",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Concurrency & the GIL",
      "drills": 4
     },
     {
      "id": "1.6",
      "slug": "1-6",
-     "group": "Advanced / Phase 2",
+     "group": null,
      "title": "Backend & HTTP Engineering in Python",
      "drills": 4
     }
    ],
-   "drill_count": 42,
-   "module_count": 12
+   "drill_count": 24,
+   "module_count": 6
   },
   {
    "key": "sql",
    "num": 2,
+   "track": 2,
    "short": "SQL Internals",
    "title": "Book 2: SQL Engine & Database Internals",
    "blurb": "Execution order, indexes, query plans, transactions, scaling, dialect traps.",
@@ -151,6 +277,7 @@
   {
    "key": "aws",
    "num": 3,
+   "track": 2,
    "short": "AWS Architecture",
    "title": "Book 3: AWS Backend Architecture & Failure Modes",
    "blurb": "IAM, Lambda, queues, storage, containers and networking, 2 AM triage.",
@@ -238,7 +365,7 @@
   ]
  },
  "totals": {
-  "modules": 24,
-  "drills": 91
+  "modules": 40,
+  "drills": 127
  }
 }
