@@ -247,7 +247,7 @@
    "service": "Amazon EventBridge",
    "rows": [
     [
-     "Retry attempts",
+     "Retry attempts, Custom Event Bus",
      "5 by default, 185 maximum",
      [
       "EventBridge quotas",
@@ -255,11 +255,27 @@
      ]
     ],
     [
-     "Maximum event age",
+     "Retry attempts, Custom Event Bus - Classic and the default bus",
+     "24 hours and up to 185 attempts by default; unset policy means these values",
+     [
+      "EventBridge retry policy",
+      "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
+     ]
+    ],
+    [
+     "Maximum event age, Custom Event Bus",
      "300 s by default, 86,400 s maximum",
      [
       "EventBridge quotas",
       "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html"
+     ]
+    ],
+    [
+     "Maximum event age, Classic and the default bus",
+     "24 hours by default",
+     [
+      "EventBridge retry policy",
+      "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
      ]
     ],
     [
@@ -382,5 +398,5 @@
   }
  ],
  "changed_count": 6,
- "unchanged_count": 26
+ "unchanged_count": 28
 }
