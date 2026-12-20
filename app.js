@@ -239,7 +239,7 @@
       '<div class="meta"><span class="pill accent">' + totals[1] + ' start-here drills</span>' +
       '<span class="pill">' + totals[2] + ' workbook drills</span>' +
       '<span class="pill">' + (totals[1] + totals[2]) + ' answer-key entries</span>' +
-      '<span class="pill">445 indexed chunks</span></div></div>';
+      '<span class="pill">446 indexed chunks</span></div></div>';
 
     html += '<div class="stat-grid">' +
       '<div class="stat"><div class="n">' + t1Done + ' / ' + totals[1] + '</div><div class="k">track 1 drills done</div></div>' +
