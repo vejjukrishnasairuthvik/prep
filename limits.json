@@ -44,7 +44,7 @@
      "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
     ]
    ],
-   "note": "Synchronous invocations did not move: 6 MB request and 6 MB response. The SQS event source mapping was raised in the same launch so a 1 MiB message can be consumed without a claim-check.",
+   "note": "Synchronous invocations did not move: 6 MB request and 6 MB response. The SQS event source mapping was raised in the same launch so a 1 MiB message can be consumed without a claim-check. Billing still counts 64 KB chunks, with the first 256 KB free of extra requests, so a full 1 MB asynchronous event is billed as 13 requests, not 1.",
    "interview": "Async events are 1 MB now and sync is still 6 MB each way, so the 256 KB async figure is out of date."
   },
   {
@@ -68,7 +68,7 @@
      "https://aws.amazon.com/blogs/compute/more-room-to-build-serverless-services-now-support-payloads-up-to-1-mb/"
     ]
    ],
-   "note": "Applies to standard and FIFO queues in all commercial Regions and GovCloud. If a queue sets MaximumMessageSize explicitly, the attribute still caps sends below the new ceiling.",
+   "note": "Applies to standard and FIFO queues in all commercial Regions and GovCloud. If a queue sets MaximumMessageSize explicitly, the attribute still caps sends below the new ceiling. Billing still counts 64 KB chunks, so a full 1 MiB message is billed as 16 requests.",
    "interview": "SQS messages are 1 MiB now, not 256 KB, which removes a lot of the reason for the S3 claim-check pattern."
   },
   {
@@ -88,7 +88,7 @@
      "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html"
     ]
    ],
-   "note": "The 1 MB is the total across the entries in one PutEvents request, not per entry. Matching, filtering and the deduplication window are unchanged.",
+   "note": "The 1 MB is the total across the entries in one PutEvents request, not per entry. Matching, filtering and the deduplication window are unchanged. Billing still counts 64 KB chunks, so a 1 MiB PutEvents request is billed as 16 events.",
    "interview": "EventBridge events are 1 MB now, and that is the whole PutEvents request, so batch size counts against it."
   },
   {
