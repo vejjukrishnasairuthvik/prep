@@ -103,7 +103,8 @@
     }
     var body = statistics(units, function (u) { return E.tokenize(u.title + ' ' + u.title + ' ' + u.title + ' ' + u.text); });
 
-    // Heading field: book, module, section and drill id only.
+    // Heading terms per unit: book, module, section and drill id only. These
+    // feed the field boost below; no separate heading index is built.
     for (var j = 0; j < units.length; j++) {
       var u2 = units[j];
       var heading = [u2.bookTitle, u2.module, u2.moduleTitle, u2.section, u2.drill || ''].join(' ');
@@ -111,11 +112,8 @@
       u2.titleLen = ht.length;
       u2.titleTerms = E.termFrequencies(ht);
     }
-    var heading = statistics(units, function (u) {
-      return E.tokenize([u.bookTitle, u.module, u.moduleTitle, u.section, u.drill || ''].join(' '));
-    });
 
-    return { body: body, heading: heading };
+    return { body: body };
   }
 
   function load() {
@@ -145,7 +143,6 @@
         state.bundle = {
           units: units,
           index: index.body,
-          titleIndex: index.heading,
           retrieval: 'hybrid_rag',
           guardrails: { topK: TOP_K },
           byId: units.reduce(function (acc, unit) { acc[unit.id] = unit; return acc; }, Object.create(null)),
@@ -279,7 +276,6 @@
     var started = Date.now();
     return load().then(function (bundle) {
       var index = bundle.index;
-      var titleIndex = bundle.titleIndex;
       var units = bundle.units;
       var injection = E.screenInjection(text);
 
@@ -298,16 +294,27 @@
         if (match) headingById[u.id] = Math.round(match * 1000) / 1000;
       });
       var unitById = bundle.byId;
+      // A chunk that matches none of the question's distinctive terms should not
+      // outrank one that does, however good its cosine looks on a 256-dimension
+      // hashed embedding. That is folded into the lexical score here, so the
+      // fusion below is the only thing that decides the order.
+      var rare = tokens.filter(function (t) {
+        var df = index.df[t] || 0;
+        return df > 0 && df <= Math.max(3, Math.round(0.12 * index.N));
+      });
       var bm25List = retrieval.candidates
         .map(function (c) {
           var unit = unitById[c.id];
           var matched = 0;
+          var rareMatched = 0;
           if (unit) {
             for (var i = 0; i < tokens.length; i++) if (unit.terms[tokens[i]]) matched++;
+            for (var r = 0; r < rare.length; r++) if (unit.terms[rare[r]]) rareMatched++;
           }
           var coord = tokens.length ? 0.5 + 0.5 * (matched / tokens.length) : 1;
-          var boosted = (c.bm25 + 0.3 * (headingById[c.id] || 0)) * coord;
-          return { id: c.id, score: Math.round(boosted * 1e6) / 1e6, matched: matched };
+          var rareFactor = rare.length ? 0.55 + 0.45 * (rareMatched / rare.length) : 1;
+          var boosted = (c.bm25 + 0.3 * (headingById[c.id] || 0)) * coord * rareFactor;
+          return { id: c.id, score: Math.round(boosted * 1e6) / 1e6, matched: matched, rare: rareMatched };
         })
         .filter(function (c) { return c.score > 0; })
         .sort(function (a, b) { return b.score - a.score || a.id.localeCompare(b.id); });
@@ -322,20 +329,6 @@
       var fused = fuseWeighted([bm25List, vectorList], [1, VECTOR_WEIGHT], tiebreak);
       var candidateById = retrieval.candidates.reduce(function (acc, c) { acc[c.id] = c; return acc; }, Object.create(null));
       var bm25ScoreById = bm25List.reduce(function (acc, item) { acc[item.id] = item.score; return acc; }, Object.create(null));
-      // A chunk that matches none of the question's distinctive terms should
-      // never outrank one that does, however good its cosine looks on a 256-
-      // dimension hashed embedding.
-      var rare = tokens.filter(function (t) {
-        var df = index.df[t] || 0;
-        return df > 0 && df <= Math.max(3, Math.round(0.12 * index.N));
-      });
-      function rareHits(id) {
-        var unit = bundle.byId[id];
-        if (!unit || !rare.length) return 1;
-        var hits = 0;
-        for (var i = 0; i < rare.length; i++) if (unit.terms[rare[i]]) hits++;
-        return hits;
-      }
       var ranked = fused.map(function (item) {
         var base = candidateById[item.id] || { id: item.id, title: item.id, bm25: 0, vector: 0, rank_bm25: 0, rank_vector: 0 };
         return {
@@ -346,12 +339,11 @@
           heading: headingById[item.id] || 0,
           rrf: item.rrf,
           ranks: item.ranks,
-          rank_bm25: base.rank_bm25,
-          rank_vector: base.rank_vector,
+          // Ranks come from the two lists this fusion was actually given, so the
+          // inspector shows the ordering that happened, not a parallel one.
+          rank_bm25: item.ranks[0] || 0,
+          rank_vector: item.ranks[1] || 0,
         };
-      });
-      ranked.sort(function (a, b) {
-        return rareHits(b.id) - rareHits(a.id) || b.rrf - a.rrf || a.id.localeCompare(b.id);
       });
       var selected = ranked.slice(0, TOP_K).map(function (c) { return c.id; });
       var top = ranked[0] || { bm25: 0, vector: 0 };
