@@ -8,44 +8,92 @@
    "blurb": "Memory model, functions, generators, data structures, concurrency, HTTP.",
    "modules": [
     {
+     "id": "0.1",
+     "slug": "0-1",
+     "group": "Level 0: Python Foundations",
+     "title": "Variables, strings, numbers and if/elif/else",
+     "drills": 3
+    },
+    {
+     "id": "0.2",
+     "slug": "0-2",
+     "group": "Level 0: Python Foundations",
+     "title": "Lists and loops",
+     "drills": 3
+    },
+    {
+     "id": "0.3",
+     "slug": "0-3",
+     "group": "Level 0: Python Foundations",
+     "title": "Dictionaries and sets",
+     "drills": 3
+    },
+    {
+     "id": "0.4",
+     "slug": "0-4",
+     "group": "Level 0: Python Foundations",
+     "title": "Functions, parameters, return and scope",
+     "drills": 3
+    },
+    {
+     "id": "0.5",
+     "slug": "0-5",
+     "group": "Level 0: Python Foundations",
+     "title": "Files, JSON, CSV and try/except",
+     "drills": 3
+    },
+    {
+     "id": "0.6",
+     "slug": "0-6",
+     "group": "Level 0: Python Foundations",
+     "title": "One API call with requests",
+     "drills": 3
+    },
+    {
      "id": "1.1",
      "slug": "1-1",
+     "group": "Advanced / Phase 2",
      "title": "Memory Model & Mutability",
      "drills": 4
     },
     {
      "id": "1.2",
      "slug": "1-2",
+     "group": "Advanced / Phase 2",
      "title": "Functions, Closures & Decorators",
      "drills": 4
     },
     {
      "id": "1.3",
      "slug": "1-3",
+     "group": "Advanced / Phase 2",
      "title": "Iterators & Generators",
      "drills": 4
     },
     {
      "id": "1.4",
      "slug": "1-4",
+     "group": "Advanced / Phase 2",
      "title": "Built-in Data Structures Under the Hood",
      "drills": 4
     },
     {
      "id": "1.5",
      "slug": "1-5",
+     "group": "Advanced / Phase 2",
      "title": "Concurrency & the GIL",
      "drills": 4
     },
     {
      "id": "1.6",
      "slug": "1-6",
+     "group": "Advanced / Phase 2",
      "title": "Backend & HTTP Engineering in Python",
      "drills": 4
     }
    ],
-   "drill_count": 24,
-   "module_count": 6
+   "drill_count": 42,
+   "module_count": 12
   },
   {
    "key": "sql",
@@ -57,36 +105,42 @@
     {
      "id": "2.1",
      "slug": "2-1",
+     "group": null,
      "title": "Logical vs. Physical Query Execution Order",
      "drills": 4
     },
     {
      "id": "2.2",
      "slug": "2-2",
+     "group": null,
      "title": "Indexes Under the Hood",
      "drills": 4
     },
     {
      "id": "2.3",
      "slug": "2-3",
+     "group": null,
      "title": "Query Plans & Optimization",
      "drills": 4
     },
     {
      "id": "2.4",
      "slug": "2-4",
+     "group": null,
      "title": "Transactions, ACID & Concurrency",
      "drills": 4
     },
     {
      "id": "2.5",
      "slug": "2-5",
+     "group": null,
      "title": "Data Modeling & Scaling",
      "drills": 4
     },
     {
      "id": "2.6",
      "slug": "2-6",
+     "group": null,
      "title": "Real-World Dialect Traps",
      "drills": 4
     }
@@ -104,36 +158,42 @@
     {
      "id": "3.1",
      "slug": "3-1",
+     "group": null,
      "title": "IAM & Security Mechanics",
      "drills": 4
     },
     {
      "id": "3.2",
      "slug": "3-2",
+     "group": null,
      "title": "Serverless Compute & Scheduling",
      "drills": 4
     },
     {
      "id": "3.3",
      "slug": "3-3",
+     "group": null,
      "title": "Messaging, Queues & Resilience",
      "drills": 4
     },
     {
      "id": "3.4",
      "slug": "3-4",
+     "group": null,
      "title": "Storage & Databases",
      "drills": 4
     },
     {
      "id": "3.5",
      "slug": "3-5",
+     "group": null,
      "title": "Containers & Networking Essentials",
      "drills": 4
     },
     {
      "id": "3.6",
      "slug": "3-6",
+     "group": null,
      "title": "Observability & Production Outage Triage",
      "drills": 5
     }
@@ -178,7 +238,7 @@
   ]
  },
  "totals": {
-  "modules": 18,
-  "drills": 73
+  "modules": 24,
+  "drills": 91
  }
 }
