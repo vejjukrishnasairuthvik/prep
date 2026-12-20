@@ -4,7 +4,6 @@
 
   var PKEY = 'prep.progress.v1';
   var TKEY = 'prep.theme';
-  var TOTAL_DRILLS = 91;
 
   var state = {
     manifest: null,
@@ -61,8 +60,38 @@
     return bookKey + ':' + moduleSlug;
   }
 
-  function countDoneDrills() {
-    return Object.keys(state.progress.drill || {}).length;
+  /* Track 1 and Track 2 keep separate counters. Progress keys are already
+     namespaced by book key ("start:D1A.1" versus "python:D1.1"), so ticks from
+     before Track 1 existed still count towards Track 2 and nothing moves. */
+  function trackOfBook(bookKey) {
+    var books = (state.manifest && state.manifest.books) || [];
+    for (var i = 0; i < books.length; i++) {
+      if (books[i].key === bookKey) return books[i].track || 2;
+    }
+    return 2;
+  }
+
+  function trackTotals() {
+    var totals = { 1: 0, 2: 0 };
+    ((state.manifest && state.manifest.books) || []).forEach(function (book) {
+      var track = book.track || 2;
+      totals[track] = (totals[track] || 0) + (book.drill_count || 0);
+    });
+    return totals;
+  }
+
+  function countDoneDrills(track) {
+    var keys = Object.keys(state.progress.drill || {});
+    if (!track) return keys.length;
+    return keys.filter(function (key) {
+      return trackOfBook(String(key).split(':')[0]) === track;
+    }).length;
+  }
+
+  function booksOfTrack(track) {
+    return ((state.manifest && state.manifest.books) || []).filter(function (book) {
+      return (book.track || 2) === track;
+    });
   }
 
   /* ------------------------------------------------------------- fetching */
@@ -115,12 +144,17 @@
   }
 
   function paintProgress() {
-    var done = countDoneDrills();
-    var pct = Math.round((done / TOTAL_DRILLS) * 100);
-    var fill = document.getElementById('progress-fill');
-    var label = document.getElementById('progress-label');
-    if (fill) fill.style.width = pct + '%';
-    if (label) label.innerHTML = '<strong>' + done + ' / ' + TOTAL_DRILLS + ' drills</strong>';
+    var totals = trackTotals();
+    [1, 2].forEach(function (track) {
+      var done = countDoneDrills(track);
+      var total = totals[track] || 0;
+      var pct = total ? Math.round((done / total) * 100) : 0;
+      var fill = document.getElementById('fill-t' + track);
+      var label = document.getElementById('progress-t' + track);
+      if (fill) fill.style.width = pct + '%';
+      if (label) label.textContent = done + ' / ' + total;
+      if (label) label.setAttribute('title', done + ' of ' + total + ' drills done in track ' + track);
+    });
     document.querySelectorAll('.nav-modules a').forEach(function (link) {
       var key = link.getAttribute('data-key');
       link.setAttribute('data-done', isDone('module', key) ? 'true' : 'false');
@@ -140,10 +174,16 @@
     var nav = document.getElementById('side-nav');
     if (!nav || !state.manifest) return;
     var html = '';
+    var lastTrack = null;
     state.manifest.books.forEach(function (book) {
+      var track = book.track || 2;
+      if (track !== lastTrack) {
+        lastTrack = track;
+        html += '<div class="nav-track"><span>Track ' + track + (track === 1 ? ' &middot; start here' : ' &middot; workbooks') + '</span></div>';
+      }
       html += '<div class="nav-book">';
       html += '<a class="nav-book-title" href="#/book/' + book.key + '" data-nav-link>' +
-        '<span class="num">' + book.num + '</span><span>' + esc(book.short) + '</span></a>';
+        (book.num ? '<span class="num">' + book.num + '</span>' : '') + '<span>' + esc(book.short) + '</span></a>';
       html += '<ul class="nav-modules">';
       var group = null;
       book.modules.forEach(function (mod) {
@@ -189,23 +229,44 @@
   /* ------------------------------------------------------------- pages */
   function renderHome(main) {
     var m = state.manifest;
+    var totals = trackTotals();
+    var t1Done = countDoneDrills(1);
+    var t2Done = countDoneDrills(2);
+    var start = booksOfTrack(1)[0];
     var html = '';
-    html += '<div class="page-head"><h1>Interview theory workbooks</h1>' +
-      '<p class="lede">Three workbooks, three answer keys and one rapid-recall sheet, written for 12+ LPA backend, Python and AWS interviews at the two to four year bar. Every drill hides its answer until you ask for it.</p>' +
-      '<div class="meta"><span class="pill accent">' + m.totals.modules + ' modules</span>' +
-      '<span class="pill">' + m.totals.drills + ' drills</span>' +
-      '<span class="pill">' + m.totals.drills + ' answer-key entries</span>' +
-      '<span class="pill">297 indexed chunks</span></div></div>';
+    html += '<div class="page-head"><h1>Interview prep, two tracks</h1>' +
+      '<p class="lede">Track 1 starts from nothing: plain-English Python, then SQL, then what AWS actually is, each lesson written so you can read it without prior syntax. Track 2 is the three interview workbooks at the two-to-four year bar. Every drill hides its answer until you ask for it, and the two tracks count separately.</p>' +
+      '<div class="meta"><span class="pill accent">' + totals[1] + ' start-here drills</span>' +
+      '<span class="pill">' + totals[2] + ' workbook drills</span>' +
+      '<span class="pill">' + (totals[1] + totals[2]) + ' answer-key entries</span>' +
+      '<span class="pill">445 indexed chunks</span></div></div>';
 
     html += '<div class="stat-grid">' +
-      '<div class="stat"><div class="n">' + countDoneDrills() + '</div><div class="k">drills done</div></div>' +
-      '<div class="stat"><div class="n">' + m.totals.drills + '</div><div class="k">drills total</div></div>' +
+      '<div class="stat"><div class="n">' + t1Done + ' / ' + totals[1] + '</div><div class="k">track 1 drills done</div></div>' +
+      '<div class="stat"><div class="n">' + t2Done + ' / ' + totals[2] + '</div><div class="k">track 2 drills done</div></div>' +
       '<div class="stat"><div class="n">' + m.totals.modules + '</div><div class="k">modules</div></div>' +
       '<div class="stat"><div class="n">6</div><div class="k">AWS limits that moved</div></div>' +
       '</div>';
 
-    html += '<h2>Workbooks</h2><div class="cards">';
-    m.books.forEach(function (book) {
+    if (start) {
+      html += '<h2>Track 1 &middot; Start Here</h2>' +
+        '<a class="card card-start" href="#/book/start">' +
+        '<div class="card-num">Track 1</div>' +
+        '<h3>' + esc(start.short) + '</h3>' +
+        '<p>' + esc(start.blurb) + '</p>' +
+        '<div class="card-foot">' + start.modules.length + ' lessons &middot; ' + start.drill_count + ' drills &middot; ' + t1Done + ' done</div></a>' +
+        '<div class="group-chips">' +
+        ['1A Python by hand', '1B SQL from zero', '1C AWS, honestly'].map(function (label, i) {
+          var letter = ['1A', '1B', '1C'][i];
+          var mods = start.modules.filter(function (mod) { return mod.id.indexOf(letter) === 0; });
+          return '<a class="group-chip" href="#/book/start/m/' + esc(mods.length ? mods[0].slug : '') + '">' +
+            '<strong>' + esc(label) + '</strong><span>' + mods.length + ' lessons</span></a>';
+        }).join('') + '</div>' +
+        '<div class="callout tight"><p>Read one lesson, then close the answer and try both drills. If a drill needs you to run code, run it: the output on the page is what actually printed.</p></div>';
+    }
+
+    html += '<h2>Track 2 &middot; Workbooks</h2><div class="cards">';
+    booksOfTrack(2).forEach(function (book) {
       html += '<a class="card" href="#/book/' + book.key + '">' +
         '<div class="card-num">Book ' + book.num + '</div>' +
         '<h3>' + esc(book.short) + '</h3>' +
@@ -309,7 +370,7 @@
     });
 
     if (mod.drills.length) {
-      html += '<section class="section" id="drills"><h2>Active-recall drills (' + mod.drills.length + ')</h2>';
+      html += '<section class="section" id="drills"><h2>' + esc(mod.drill_heading || 'Active-recall drills') + ' (' + mod.drills.length + ')</h2>';
       mod.drills.forEach(function (drill) {
         html += '<article class="drill" id="' + esc(drill.anchor) + '" data-drill="' + esc(drillKey(key, drill.id)) + '">' +
           '<div class="drill-head"><span class="drill-id">' + esc(drill.id) + '</span>' +
@@ -317,6 +378,10 @@
           '<label class="check"><input type="checkbox" data-drill-check="' + esc(drillKey(key, drill.id)) + '"> done</label></div>' +
           '<div class="drill-body prose">' + drill.prompt_html + '</div>' +
           '<div class="drill-foot">' +
+          (drill.hint
+            ? '<button class="hint-btn" data-hint="' + esc(drill.anchor) + '" aria-expanded="false" aria-controls="hint-' + esc(drill.anchor) + '">Show hint</button>' +
+              '<div class="hint" id="hint-' + esc(drill.anchor) + '" hidden><span class="hint-tag">Hint</span> ' + esc(drill.hint) + '</div>'
+            : '') +
           '<button class="reveal" data-reveal="' + esc(drill.anchor) + '" aria-expanded="false" aria-controls="ans-' + esc(drill.anchor) + '">Reveal answer</button>' +
           '<div class="answer" id="ans-' + esc(drill.anchor) + '" data-answer-for="' + esc(drill.id) + '" hidden>' +
           '<span class="answer-tag">Answer &middot; ' + esc(drill.id) + '</span>' +
@@ -478,6 +543,18 @@
 
       if (target.closest('[data-nav-link]')) {
         document.body.removeAttribute('data-nav');
+      }
+
+      var hintBtn = target.closest('[data-hint]');
+      if (hintBtn) {
+        var hintId = hintBtn.getAttribute('data-hint');
+        var hintPanel = document.getElementById('hint-' + hintId);
+        var hintOpen = hintBtn.getAttribute('aria-expanded') === 'true';
+        hintBtn.setAttribute('aria-expanded', String(!hintOpen));
+        hintBtn.textContent = hintOpen ? 'Show hint' : 'Hide hint';
+        if (hintPanel) hintPanel.hidden = hintOpen;
+        // A hint is not progress: nothing is stored and no drill is marked done.
+        return;
       }
 
       var reveal = target.closest('[data-reveal]');
