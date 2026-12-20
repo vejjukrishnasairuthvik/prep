@@ -198,6 +198,25 @@ code, kbd, pre { font-family: var(--mono); }
 }
 .nav-modules a:hover { background: var(--panel); color: var(--text); text-decoration: none; }
 .nav-modules a[aria-current="page"] { background: var(--panel-2); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.hint-btn { border-color: var(--line); color: var(--muted); margin: 2px 0 0; }
+.hint-btn::before { content: "?"; font-weight: 700; opacity: .7; }
+.hint {
+  margin: 8px 0 10px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--panel);
+  border-radius: 0 7px 7px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hint-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-right: 6px;
+}
 .nav-modules .mid { font-family: var(--mono); font-size: 11.5px; color: var(--faint); flex: none; }
 .nav-modules .mtitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-modules .tick { flex: none; font-size: 11px; color: var(--ok); opacity: 0; }
@@ -397,7 +416,8 @@ td code, th code { font-size: 12.5px; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
 .check input { width: 15px; height: 15px; accent-color: var(--ok); cursor: pointer; }
 
-.reveal {
+.reveal,
+.hint-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -411,8 +431,10 @@ td code, th code { font-size: 12.5px; }
   font-weight: 550;
   cursor: pointer;
 }
-.reveal:hover { border-style: solid; background: var(--panel-2); }
-.reveal[aria-expanded="true"] { border-style: solid; color: var(--muted); }
+.reveal:hover,
+.hint-btn:hover { border-style: solid; background: var(--panel-2); }
+.reveal[aria-expanded="true"],
+.hint-btn[aria-expanded="true"] { border-style: solid; color: var(--muted); }
 
 .answer {
   margin: 12px 0 0;
@@ -568,3 +590,19 @@ footer.site {
   .topbar, .sidebar, .drawer, .overlay { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+
+/* ---- track 1 / track 2 split ---- */
+.side-progress .label + .bar { margin-bottom: 10px; }
+.side-progress .bar:last-child { margin-bottom: 0; }
+.nav-track { margin: 14px 0 6px; padding-top: 10px; border-top: 1px solid var(--line, #1e2732); }
+.nav-track span { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted, #7d8b9a); }
+.nav-track:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.card-start { border-color: var(--accent, #4cc2ff); }
+.group-chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+.group-chip { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--line, #1e2732); border-radius: 10px; text-decoration: none; color: inherit; }
+.group-chip strong { font-size: 13px; }
+.group-chip span { font-size: 11px; color: var(--muted, #7d8b9a); }
+.group-chip:hover { border-color: var(--accent, #4cc2ff); }
+.callout.tight { margin: 6px 0 22px; padding: 12px 16px; }
+.callout.tight p { margin: 0; font-size: 13px; }
