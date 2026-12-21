@@ -203,6 +203,8 @@
       '<span class="num">&#9737;</span><span>Night-before cheat sheet</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/aws-limits" data-nav-link>' +
       '<span class="num">&#916;</span><span>AWS limits that changed</span></a></div>';
+    html += '<div class="nav-book"><a class="nav-book-title" href="#/sources" data-nav-link>' +
+      '<span class="num">&sect;</span><span>Sources &amp; notice</span></a></div>';
     nav.innerHTML = html;
     paintProgress();
   }
@@ -227,6 +229,37 @@
   }
 
   /* ------------------------------------------------------------- pages */
+  var SOURCES_LINK = ' &middot; <a href="#/sources">Sources &amp; notice</a> (checked Dec 2026)';
+
+  function renderSources(main, data) {
+    var html = '<div class="crumbs"><a href="#/">Overview</a><span class="sep">/</span><span>Sources</span></div>';
+    html += '<div class="page-head"><h1>' + esc(data.title) + '</h1>' +
+      '<p class="lede">' + esc(data.intro) + '</p>' +
+      '<div class="meta"><span class="pill accent">Checked ' + esc(data.checked) + '</span>' +
+      '<span class="pill">' + data.groups.reduce(function (n, g) { return n + g.links.length; }, 0) + ' official links</span></div></div>';
+
+    data.groups.forEach(function (group) {
+      html += '<h2>' + esc(group.name) + '</h2><ul class="source-list">';
+      group.links.forEach(function (link) {
+        html += '<li><a href="' + esc(link.url) + '" rel="noopener">' + esc(link.title) + '</a>' +
+          '<span class="source-note">' + esc(link.note) + ' &middot; checked ' + esc(data.checked) + '</span></li>';
+      });
+      html += '</ul>';
+    });
+
+    html += '<h2>Licences and attribution</h2>';
+    data.notices.forEach(function (notice) {
+      html += '<div class="notice"><h3>' + esc(notice.name) + '</h3><p>' + esc(notice.text) + '</p>' +
+        '<p class="notice-link"><a href="' + esc(notice.url) + '" rel="noopener">' + esc(notice.url) + '</a></p></div>';
+    });
+
+    html += '<h2>Trademarks and independence</h2><div class="callout">';
+    data.disclaimer.forEach(function (line) { html += '<p>' + esc(line) + '</p>'; });
+    html += '</div>';
+    html += '<footer class="site">Links above were opened and checked in ' + esc(data.checked) + '.' + SOURCES_LINK + '</footer>';
+    main.innerHTML = html;
+  }
+
   function renderHome(main) {
     var m = state.manifest;
     var totals = trackTotals();
@@ -300,7 +333,7 @@
       '<p>Read Level 1 once, slowly. Say Level 2 out loud in your own words. Answer the Level 3 trap before you read it. Then do the drills with the answers closed, write your answer down, and only then reveal.</p></div>';
 
     html += '<footer class="site">Drills: ' + m.totals.drills + ', each one linked to its own answer-key entry. ' +
-      'Answers stay hidden until you reveal them. Progress is stored in this browser only.</footer>';
+      'Answers stay hidden until you reveal them. Progress is stored in this browser only.' + SOURCES_LINK + '</footer>';
 
     main.innerHTML = html;
   }
@@ -397,7 +430,7 @@
     }
 
     html += '<footer class="site">Answer key: ' + esc(book.short) + ' ' + esc(mod.id) + '. ' +
-      'The answers on this page are the answer-key text, unedited.</footer>';
+      'The answers on this page are the answer-key text, unedited.' + SOURCES_LINK + '</footer>';
 
     main.innerHTML = html;
     paintProgress();
@@ -465,7 +498,7 @@
     });
 
     html += '<footer class="site">Sources were fetched and checked when this page was built (' + esc(data.verified_on) + '). ' +
-      'Where a value is quota-dependent the row says so instead of quoting a number.</footer>';
+      'Where a value is quota-dependent the row says so instead of quoting a number.' + SOURCES_LINK + '</footer>';
     main.innerHTML = html;
   }
 
@@ -508,6 +541,14 @@
           var el = document.getElementById(parsed.anchor);
           if (el) el.scrollIntoView({ block: 'start' });
         }
+      });
+      return;
+    }
+    if (path === '/sources') {
+      getJson('sources.json').then(function (data) {
+        renderSources(main, data);
+      }).catch(function (err) {
+        main.innerHTML = '<h1>Could not load the sources page</h1><p>' + esc(err.message) + '</p>';
       });
       return;
     }
