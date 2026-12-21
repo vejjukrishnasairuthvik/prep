@@ -1,0 +1,39 @@
+{
+ "title": "The tables these drills use",
+ "intro": "The book never prints a schema, so this is read out of the statements and plan output in the drills. A column appears here only where a drill actually shows it.",
+ "tables": [
+  {
+   "name": "customers",
+   "columns": [
+    "id",
+    "email",
+    "country"
+   ],
+   "note": "email is unique: the plan output shows sqlite_autoindex_customers_1 serving WHERE email = ?"
+  },
+  {
+   "name": "orders",
+   "columns": [
+    "id",
+    "customer_id",
+    "total_cents",
+    "status",
+    "created_at"
+   ],
+   "note": "customer_id points at customers.id, and the plan output shows a covering index on it"
+  },
+  {
+   "name": "accounts",
+   "columns": [
+    "id",
+    "balance",
+    "version"
+   ],
+   "note": "appears only in the transactions module (2.4), where version is the optimistic-locking counter"
+  }
+ ],
+ "indexes": [
+  "idx_orders_customer on orders(customer_id) — the covering index in the 2.3 plan output"
+ ],
+ "values": "Values the drills use: status 'paid', 'pending', 'failed'; country 'IN'; total_cents 12500, 25000, 100000, 100011; created_at dates such as '2026-03-05'."
+}
