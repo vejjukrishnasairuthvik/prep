@@ -530,6 +530,7 @@
     main.innerHTML = html;
     annotateTerms(main);
     renderImports(main);
+    mountExercises(main, mod);
     paintProgress();
     if (anchor) {
       var target = document.getElementById(anchor);
@@ -717,6 +718,26 @@
       });
       box.appendChild(list);
       head.parentNode.insertBefore(box, head.nextSibling);
+    });
+  }
+
+  /* ---------------------------------------------------- interactive exercises
+     Lesson exercises live in exercises.json and run in the browser through
+     py-runner.js. Nothing is fetched for a lesson that has none. */
+  var exercisesPromise = null;
+  function loadExercises() {
+    if (!exercisesPromise) {
+      exercisesPromise = getJson('exercises.json').catch(function () { return {}; });
+    }
+    return exercisesPromise;
+  }
+
+  function mountExercises(main, mod) {
+    if (!window.PrepPyRunner || !mod) return;
+    loadExercises().then(function (data) {
+      var list = data && data[mod.slug];
+      if (!list || !list.length) return;
+      window.PrepPyRunner.mount(main, list);
     });
   }
 
