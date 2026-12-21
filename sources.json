@@ -1,0 +1,169 @@
+{
+ "title": "Sources, Licenses & Attribution",
+ "checked": "December 2026",
+ "intro": "Every explanation on this site was written for it. Where a fact comes from an official source, the source is named here and linked, so any number or rule can be checked rather than taken on trust.",
+ "groups": [
+  {
+   "name": "Python",
+   "links": [
+    {
+     "title": "The Python Language Reference",
+     "url": "https://docs.python.org/3/reference/",
+     "note": "data model, statements, expressions"
+    },
+    {
+     "title": "The Python Tutorial",
+     "url": "https://docs.python.org/3/tutorial/",
+     "note": "syntax and the standard library basics"
+    },
+    {
+     "title": "Built-in Functions",
+     "url": "https://docs.python.org/3/library/functions.html",
+     "note": "len, sorted, range, enumerate, zip"
+    },
+    {
+     "title": "Built-in Types",
+     "url": "https://docs.python.org/3/library/stdtypes.html",
+     "note": "list, dict, set, str behaviour"
+    },
+    {
+     "title": "threading and the GIL",
+     "url": "https://docs.python.org/3/library/threading.html",
+     "note": "threads, locks, the global interpreter lock"
+    },
+    {
+     "title": "asyncio",
+     "url": "https://docs.python.org/3/library/asyncio.html",
+     "note": "the event loop and coroutines"
+    }
+   ]
+  },
+  {
+   "name": "SQL",
+   "links": [
+    {
+     "title": "PostgreSQL: SELECT",
+     "url": "https://www.postgresql.org/docs/current/sql-select.html",
+     "note": "logical order, WITH, LIMIT"
+    },
+    {
+     "title": "PostgreSQL: transaction isolation",
+     "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+     "note": "MVCC and isolation levels"
+    },
+    {
+     "title": "PostgreSQL: using EXPLAIN",
+     "url": "https://www.postgresql.org/docs/current/using-explain.html",
+     "note": "reading a query plan"
+    },
+    {
+     "title": "SQLite: query planner",
+     "url": "https://www.sqlite.org/optoverview.html",
+     "note": "indexes and the planner"
+    },
+    {
+     "title": "SQLite: transaction",
+     "url": "https://www.sqlite.org/lang_transaction.html",
+     "note": "BEGIN, COMMIT, ROLLBACK"
+    },
+    {
+     "title": "MySQL 8.4 Reference Manual",
+     "url": "https://dev.mysql.com/doc/refman/8.4/en/",
+     "note": "dialect differences and arithmetic functions"
+    }
+   ]
+  },
+  {
+   "name": "AWS",
+   "links": [
+    {
+     "title": "IAM policy evaluation logic",
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+     "note": "explicit deny, allow, implicit deny"
+    },
+    {
+     "title": "Amazon S3: presigned URLs",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+     "note": "sharing one object without making the bucket public"
+    },
+    {
+     "title": "AWS Lambda quotas",
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+     "note": "memory, timeout, /tmp, package size"
+    },
+    {
+     "title": "AWS Lambda: reserved and provisioned concurrency",
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+     "note": "how concurrency is counted"
+    },
+    {
+     "title": "Amazon SQS visibility timeout",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+     "note": "why a message is delivered twice"
+    },
+    {
+     "title": "Amazon SQS message quotas",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+     "note": "message size, retention, batching"
+    },
+    {
+     "title": "Amazon EventBridge quotas",
+     "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html",
+     "note": "invocations, targets, retries"
+    },
+    {
+     "title": "Amazon EventBridge retry policy",
+     "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html",
+     "note": "maximum event age and retry attempts"
+    },
+    {
+     "title": "Amazon DynamoDB provisioned throughput",
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ProvisionedThroughput.html",
+     "note": "read and write capacity units"
+    },
+    {
+     "title": "Amazon ECS deployment types",
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
+     "note": "rolling deployments and health percentages"
+    },
+    {
+     "title": "Amazon VPC: subnets",
+     "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+     "note": "public and private subnets"
+    }
+   ]
+  }
+ ],
+ "notices": [
+  {
+   "name": "AWS Documentation",
+   "text": "Copyright (c) 2026 Amazon Web Services, Inc. and/or its affiliates. All rights reserved. Portions of AWS open-source documentation are published under CC BY-SA 4.0 or MIT-0; where this site quotes such material it is a short excerpt, quoted and attributed, not a reproduction. No AWS text is reproduced in full.",
+   "url": "https://aws.amazon.com/terms/"
+  },
+  {
+   "name": "Python Documentation",
+   "text": "Copyright (c) 2001 Python Software Foundation. The Python documentation is licensed under the PSF License Version 2, and samples, recipes and other code in the documentation are dual licensed under the PSF License Version 2 and the Zero-Clause BSD license (since Python 3.8.6). This site paraphrases and cites it; it does not reproduce it.",
+   "url": "https://docs.python.org/3/license.html"
+  },
+  {
+   "name": "PostgreSQL Documentation",
+   "text": "Portions Copyright (c) 1996-2026, The PostgreSQL Global Development Group. Portions Copyright (c) 1994, The Regents of the University of California. The documentation is distributed under the PostgreSQL License, a permissive licence that requires the copyright notice to be retained; this site cites it and does not redistribute it.",
+   "url": "https://www.postgresql.org/about/licence/"
+  },
+  {
+   "name": "SQLite Documentation",
+   "text": "SQLite is in the Public Domain. All of the code and documentation in SQLite has been dedicated to the public domain by its authors.",
+   "url": "https://www.sqlite.org/copyright.html"
+  },
+  {
+   "name": "MySQL 8.4 Reference Manual",
+   "text": "Copyright (c) 1997, 2026, Oracle and/or its affiliates. The MySQL Reference Manual is not GPL-licensed and may not be republished without written consent. This site summarises MySQL behaviour in its own words and links to the manual; it does not copy its text.",
+   "url": "https://dev.mysql.com/doc/refman/8.4/en/"
+  }
+ ],
+ "disclaimer": [
+  "This is an unofficial personal study guide. It is not affiliated with, endorsed by, or sponsored by Amazon Web Services, Oracle, the Python Software Foundation, the PostgreSQL Global Development Group, or any other third party.",
+  "All tutorial explanations, examples and drills on this site were written for it. Product names, logos and trademarks belong to their owners and are used here only to identify the technology being described.",
+  "Facts that change, such as quotas, limits and prices, are dated next to the claim and linked to the official page they came from. If an official page disagrees with this site, the official page is right."
+ ]
+}
