@@ -502,6 +502,27 @@
       html += '</section>';
     }
 
+    var order = data.modules.map(function (m) { return m.slug; });
+    var at = order.indexOf(mod.slug);
+    var prevMod = at > 0 ? data.modules[at - 1] : null;
+    var nextMod = at >= 0 && at < data.modules.length - 1 ? data.modules[at + 1] : null;
+    html += '<nav class="lesson-nav" aria-label="Lesson navigation">';
+    if (prevMod) {
+      html += '<a class="ln-prev" href="#/book/' + key + '/m/' + prevMod.slug + '" data-nav-link>' +
+        '<span class="ln-dir">Previous</span><span class="ln-title">' + esc(prevMod.id) + ' ' + esc(prevMod.title) + '</span></a>';
+    } else {
+      html += '<a class="ln-prev" href="#/book/' + key + '" data-nav-link>' +
+        '<span class="ln-dir">Previous</span><span class="ln-title">All modules in ' + esc(book.short) + '</span></a>';
+    }
+    if (nextMod) {
+      html += '<a class="ln-next" href="#/book/' + key + '/m/' + nextMod.slug + '" data-nav-link>' +
+        '<span class="ln-dir">Next</span><span class="ln-title">' + esc(nextMod.id) + ' ' + esc(nextMod.title) + '</span></a>';
+    } else {
+      html += '<a class="ln-next" href="#/book/' + key + '" data-nav-link>' +
+        '<span class="ln-dir">Next</span><span class="ln-title">Back to all modules</span></a>';
+    }
+    html += '</nav>';
+
     html += '<footer class="site">Answer key: ' + esc(book.short) + ' ' + esc(mod.id) + '. ' +
       'The answers on this page are the answer-key text, unedited.' + SOURCES_LINK + '</footer>';
 
@@ -637,13 +658,28 @@
 
   wireCopyButtons();
 
+  /* Bare tables in prose need their own scroll box on a phone, otherwise the
+     last column is cut off with no way to reach it. */
+  function wrapTables(root) {
+    var tables = root.querySelectorAll('.prose > table');
+    for (var i = 0; i < tables.length; i++) {
+      var table = tables[i];
+      if (table.parentNode.classList.contains('table-wrap')) continue;
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+  }
+
   function watchCode() {
     var main = document.getElementById('main');
     if (!main) return;
     decorateCodeBlocks(main);
+    wrapTables(main);
     if (main.__codeWatch) return;
     main.__codeWatch = true;
-    new MutationObserver(function () { decorateCodeBlocks(main); })
+    new MutationObserver(function () { decorateCodeBlocks(main); wrapTables(main); })
       .observe(main, { childList: true, subtree: true });
   }
 
