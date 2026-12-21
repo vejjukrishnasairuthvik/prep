@@ -203,6 +203,8 @@
       '<span class="num">&#9737;</span><span>Night-before cheat sheet</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/aws-limits" data-nav-link>' +
       '<span class="num">&#916;</span><span>AWS limits that changed</span></a></div>';
+    html += '<div class="nav-book"><a class="nav-book-title" href="#/glossary" data-nav-link>' +
+      '<span class="num">&#8801;</span><span>Glossary</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/sources" data-nav-link>' +
       '<span class="num">&sect;</span><span>Sources &amp; notice</span></a></div>';
     nav.innerHTML = html;
@@ -230,6 +232,27 @@
 
   /* ------------------------------------------------------------- pages */
   var SOURCES_LINK = ' &middot; <a href="#/sources">Sources &amp; notice</a> (checked Dec 2026)';
+
+  function renderGlossary(main, data) {
+    var areas = { general: 'General', python: 'Python', sql: 'SQL', aws: 'AWS' };
+    var html = '<div class="crumbs"><a href="#/">Overview</a><span class="sep">/</span><span>Glossary</span></div>';
+    html += '<div class="page-head"><h1>' + esc(data.title) + '</h1>' +
+      '<p class="lede">' + esc(data.intro) + '</p>' +
+      '<div class="meta"><span class="pill accent">' + data.terms.length + ' terms</span></div></div>';
+    var order = ['general', 'python', 'sql', 'aws'];
+    order.forEach(function (area) {
+      var group = data.terms.filter(function (t) { return t.area === area; });
+      if (!group.length) return;
+      html += '<h2>' + esc(areas[area] || area) + '</h2><dl class="glossary">';
+      group.forEach(function (t) {
+        html += '<dt id="g-' + esc(t.term.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '">' + esc(t.term) + '</dt>' +
+          '<dd>' + esc(t.definition) + '</dd>';
+      });
+      html += '</dl>';
+    });
+    html += '<footer class="site">Every definition here is written for this site.' + SOURCES_LINK + '</footer>';
+    main.innerHTML = html;
+  }
 
   function renderSources(main, data) {
     var html = '<div class="crumbs"><a href="#/">Overview</a><span class="sep">/</span><span>Sources</span></div>';
@@ -541,6 +564,14 @@
           var el = document.getElementById(parsed.anchor);
           if (el) el.scrollIntoView({ block: 'start' });
         }
+      });
+      return;
+    }
+    if (path === '/glossary') {
+      getJson('glossary.json').then(function (data) {
+        renderGlossary(main, data);
+      }).catch(function (err) {
+        main.innerHTML = '<h1>Could not load the glossary</h1><p>' + esc(err.message) + '</p>';
       });
       return;
     }
