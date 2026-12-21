@@ -74,6 +74,19 @@ json.dumps(result)
 
 self.onmessage = async (event) => {
   const message = event.data || {};
+
+  /* Booting is separate from running: the first load downloads about 10 MB of
+     Python, which must never be charged against the 5-second run timeout. */
+  if (message.type === 'boot') {
+    try {
+      await boot();
+      self.postMessage({ type: 'booted' });
+    } catch (err) {
+      self.postMessage({ type: 'boot-failed', error: String((err && err.message) || err) });
+    }
+    return;
+  }
+
   if (message.type !== 'run') return;
   try {
     const py = await boot();
