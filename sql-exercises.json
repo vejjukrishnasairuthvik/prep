@@ -1,0 +1,216 @@
+{
+ "1b-1": [
+  {
+   "id": "1b-1-e1",
+   "level": "Warm-up",
+   "title": "Every column, every row",
+   "prompt": "Return every column and every row of the `customers` table. This is the shape of a table: columns are the kinds of fact, rows are the records.",
+   "starter": "SELECT email FROM customers;",
+   "expected": "SELECT * FROM customers",
+   "ordered": false,
+   "hint": "`SELECT *` means every column. You still name the table after FROM.",
+   "solution": "SELECT * FROM customers"
+  },
+  {
+   "id": "1b-1-e2",
+   "level": "Core",
+   "title": "Read a table's columns and its primary key",
+   "prompt": "Ask SQLite for the definition of the `orders` table: every column, its type, and which one is the primary key.",
+   "starter": "SELECT name FROM orders;",
+   "expected": "PRAGMA table_info(orders)",
+   "ordered": true,
+   "hint": "`PRAGMA table_info(orders)` returns one row per column with name, type, notnull and pk.",
+   "solution": "PRAGMA table_info(orders)",
+   "dialect": "SQLite in browser — PRAGMA is SQLite's own syntax. PostgreSQL shows the same facts in information_schema.columns, MySQL in DESCRIBE orders."
+  },
+  {
+   "id": "1b-1-e3",
+   "level": "Twist",
+   "title": "Find the broken foreign key",
+   "prompt": "Return the `id` of every order whose `customer_id` points at a customer that does not exist. One row in the seed data has a NULL customer_id and is not a broken reference.",
+   "starter": "SELECT id FROM orders;",
+   "expected": "SELECT o.id FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.customer_id IS NOT NULL AND c.id IS NULL",
+   "ordered": false,
+   "hint": "A LEFT JOIN keeps the orders with no matching customer and fills the customer columns with NULL; `c.id IS NULL` keeps only those. Exclude NULL customer_id, which is a missing reference, not a broken one.",
+   "solution": "SELECT o.id FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE o.customer_id IS NOT NULL AND c.id IS NULL"
+  }
+ ],
+ "1b-2": [
+  {
+   "id": "1b-2-e1",
+   "level": "Warm-up",
+   "title": "A numeric filter",
+   "prompt": "Return `id` and `total_cents` for orders above 20000 cents, biggest first.",
+   "starter": "SELECT id, total_cents FROM orders;",
+   "expected": "SELECT id, total_cents FROM orders WHERE total_cents > 20000 ORDER BY total_cents DESC",
+   "ordered": true,
+   "hint": "Add `WHERE total_cents > 20000` and `ORDER BY total_cents DESC`.",
+   "solution": "SELECT id, total_cents FROM orders WHERE total_cents > 20000 ORDER BY total_cents DESC"
+  },
+  {
+   "id": "1b-2-e2",
+   "level": "Core",
+   "title": "A date range",
+   "prompt": "Return `id` and `created_at` for orders created in March 2026, oldest first.",
+   "starter": "SELECT id, created_at FROM orders;",
+   "expected": "SELECT id, created_at FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01' ORDER BY created_at",
+   "ordered": true,
+   "hint": "Compare the stored text dates with `>= '2026-03-01' AND < '2026-04-01'`. The half-open range avoids the last-day trap.",
+   "solution": "SELECT id, created_at FROM orders WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01' ORDER BY created_at"
+  },
+  {
+   "id": "1b-2-e3",
+   "level": "Twist",
+   "title": "Case-insensitive search",
+   "prompt": "Return the `id` of every order whose status is `'PAID'` in any capitalisation.",
+   "starter": "SELECT id FROM orders WHERE status = 'PAID';",
+   "expected": "SELECT id FROM orders WHERE LOWER(status) = 'paid'",
+   "ordered": false,
+   "hint": "The data is stored lowercase. `LOWER(status) = 'paid'` compares like with like.",
+   "solution": "SELECT id FROM orders WHERE LOWER(status) = 'paid'",
+   "dialect": "SQLite in browser — `ILIKE` is PostgreSQL only; this drill uses LOWER()."
+  }
+ ],
+ "1b-3": [
+  {
+   "id": "1b-3-e1",
+   "level": "Warm-up",
+   "title": "A CASE expression",
+   "prompt": "Return `id` and a column `size` that is `'big'` when `total_cents` is 50000 or more, otherwise `'small'`.",
+   "starter": "SELECT id, 'small' AS size FROM orders;",
+   "expected": "SELECT id, CASE WHEN total_cents >= 50000 THEN 'big' ELSE 'small' END AS size FROM orders",
+   "ordered": false,
+   "hint": "`CASE WHEN condition THEN value ELSE value END AS size` goes in the SELECT list.",
+   "solution": "SELECT id, CASE WHEN total_cents >= 50000 THEN 'big' ELSE 'small' END AS size FROM orders"
+  },
+  {
+   "id": "1b-3-e2",
+   "level": "Core",
+   "title": "COALESCE over a missing value",
+   "prompt": "Return `id` and `customer_id` for every order, showing `'none'` where `customer_id` is NULL.",
+   "starter": "SELECT id, customer_id FROM orders;",
+   "expected": "SELECT id, COALESCE(customer_id, 'none') AS customer_id FROM orders",
+   "ordered": false,
+   "hint": "`COALESCE(customer_id, 'none')` returns the first non-NULL value. One order has a NULL customer_id.",
+   "solution": "SELECT id, COALESCE(customer_id, 'none') AS customer_id FROM orders"
+  },
+  {
+   "id": "1b-3-e3",
+   "level": "Twist",
+   "title": "NULL is not a value you can compare",
+   "prompt": "Return the `id` of every order whose `customer_id` is NULL. Use the SQL that actually works.",
+   "starter": "SELECT id FROM orders WHERE customer_id = NULL;",
+   "expected": "SELECT id FROM orders WHERE customer_id IS NULL",
+   "ordered": false,
+   "hint": "`= NULL` is never true, not even for NULL. Use `IS NULL`.",
+   "solution": "SELECT id FROM orders WHERE customer_id IS NULL",
+   "dialect": "This is true in SQLite, PostgreSQL and MySQL alike: NULL comparisons need IS NULL."
+  }
+ ],
+ "1b-4": [
+  {
+   "id": "1b-4-e1",
+   "level": "Warm-up",
+   "title": "Count per group",
+   "prompt": "Return `status` and the number of orders with that status, as `n`.",
+   "starter": "SELECT status FROM orders;",
+   "expected": "SELECT status, COUNT(*) AS n FROM orders GROUP BY status",
+   "ordered": false,
+   "hint": "`GROUP BY status` collapses the rows; `COUNT(*) AS n` counts each group.",
+   "solution": "SELECT status, COUNT(*) AS n FROM orders GROUP BY status"
+  },
+  {
+   "id": "1b-4-e2",
+   "level": "Core",
+   "title": "HAVING filters the groups",
+   "prompt": "Return `customer_id` and the total `total_cents` for paid orders, keeping only customers whose paid total is above 50000.",
+   "starter": "SELECT customer_id, SUM(total_cents) AS total FROM orders GROUP BY customer_id;",
+   "expected": "SELECT customer_id, SUM(total_cents) AS total FROM orders WHERE status = 'paid' GROUP BY customer_id HAVING SUM(total_cents) > 50000",
+   "ordered": false,
+   "hint": "WHERE filters rows before grouping; HAVING filters groups after. You need both here.",
+   "solution": "SELECT customer_id, SUM(total_cents) AS total FROM orders WHERE status = 'paid' GROUP BY customer_id HAVING SUM(total_cents) > 50000"
+  },
+  {
+   "id": "1b-4-e3",
+   "level": "Twist",
+   "title": "Group by a column from the joined table",
+   "prompt": "Return `country` and the number of orders from that country, as `n`, only for countries with more than one order.",
+   "starter": "SELECT c.country, COUNT(*) AS n FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.country;",
+   "expected": "SELECT c.country, COUNT(*) AS n FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.country HAVING COUNT(*) > 1",
+   "ordered": false,
+   "hint": "Add `HAVING COUNT(*) > 1` after the GROUP BY. Orders with a NULL customer_id drop out of an inner join, which is correct here.",
+   "solution": "SELECT c.country, COUNT(*) AS n FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.country HAVING COUNT(*) > 1"
+  }
+ ],
+ "1b-5": [
+  {
+   "id": "1b-5-e1",
+   "level": "Warm-up",
+   "title": "An inner join",
+   "prompt": "Return order `id` and the customer `email` for every order that has a customer.",
+   "starter": "SELECT o.id, c.email FROM orders o;",
+   "expected": "SELECT o.id, c.email FROM orders o JOIN customers c ON c.id = o.customer_id",
+   "ordered": false,
+   "hint": "Join on the key: `JOIN customers c ON c.id = o.customer_id`.",
+   "solution": "SELECT o.id, c.email FROM orders o JOIN customers c ON c.id = o.customer_id"
+  },
+  {
+   "id": "1b-5-e2",
+   "level": "Core",
+   "title": "A LEFT JOIN to find the gaps",
+   "prompt": "Return the `id` of every customer who has never placed an order.",
+   "starter": "SELECT c.id FROM customers c JOIN orders o ON o.customer_id = c.id;",
+   "expected": "SELECT c.id FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+   "ordered": false,
+   "hint": "A LEFT JOIN keeps customers with no match and fills the order columns with NULL; `WHERE o.id IS NULL` keeps only those.",
+   "solution": "SELECT c.id FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL"
+  },
+  {
+   "id": "1b-5-e3",
+   "level": "Twist",
+   "title": "The join that silently drops rows",
+   "prompt": "Return `o.id` and `c.country` for every order, including the one with no customer, showing `'unknown'` for that country.",
+   "starter": "SELECT o.id, c.country FROM orders o JOIN customers c ON c.id = o.customer_id;",
+   "expected": "SELECT o.id, COALESCE(c.country, 'unknown') AS country FROM orders o LEFT JOIN customers c ON c.id = o.customer_id",
+   "ordered": false,
+   "hint": "An inner join drops the NULL-customer order. Use LEFT JOIN and COALESCE for the missing country.",
+   "solution": "SELECT o.id, COALESCE(c.country, 'unknown') AS country FROM orders o LEFT JOIN customers c ON c.id = o.customer_id"
+  }
+ ],
+ "1b-6": [
+  {
+   "id": "1b-6-e1",
+   "level": "Warm-up",
+   "title": "A scalar subquery",
+   "prompt": "Return `id` and `total_cents` for orders above the average `total_cents` of all orders.",
+   "starter": "SELECT id, total_cents FROM orders;",
+   "expected": "SELECT id, total_cents FROM orders WHERE total_cents > (SELECT AVG(total_cents) FROM orders)",
+   "ordered": false,
+   "hint": "Put the average in the WHERE clause as a subquery: `> (SELECT AVG(total_cents) FROM orders)`.",
+   "solution": "SELECT id, total_cents FROM orders WHERE total_cents > (SELECT AVG(total_cents) FROM orders)"
+  },
+  {
+   "id": "1b-6-e2",
+   "level": "Core",
+   "title": "A CTE",
+   "prompt": "Using a CTE named `totals`, return `customer_id` and `total` for customers whose paid total is above 50000.",
+   "starter": "SELECT customer_id, SUM(total_cents) AS total FROM orders GROUP BY customer_id;",
+   "expected": "WITH totals AS (SELECT customer_id, SUM(total_cents) AS total FROM orders WHERE status = 'paid' GROUP BY customer_id) SELECT customer_id, total FROM totals WHERE total > 50000",
+   "ordered": false,
+   "hint": "`WITH totals AS ( ... ) SELECT ... FROM totals WHERE total > 50000`.",
+   "solution": "WITH totals AS (SELECT customer_id, SUM(total_cents) AS total FROM orders WHERE status = 'paid' GROUP BY customer_id) SELECT customer_id, total FROM totals WHERE total > 50000"
+  },
+  {
+   "id": "1b-6-e3",
+   "level": "Twist",
+   "title": "Latest row per group",
+   "prompt": "Return `customer_id` and `id` of the most recent order for each customer, ignoring orders with no customer. Order by customer_id.",
+   "starter": "SELECT customer_id, id FROM orders ORDER BY customer_id;",
+   "expected": "SELECT customer_id, id FROM (SELECT customer_id, id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn FROM orders WHERE customer_id IS NOT NULL) WHERE rn = 1 ORDER BY customer_id",
+   "ordered": true,
+   "hint": "`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC)` numbers each customer's orders; keep row 1.",
+   "solution": "SELECT customer_id, id FROM (SELECT customer_id, id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn FROM orders WHERE customer_id IS NOT NULL) WHERE rn = 1 ORDER BY customer_id",
+   "dialect": "SQLite in browser — window functions need SQLite 3.25 or newer; this sandbox has them, older MySQL 5.7 does not."
+  }
+ ]
+}
