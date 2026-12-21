@@ -203,6 +203,8 @@
       '<span class="num">&#9737;</span><span>Night-before cheat sheet</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/aws-limits" data-nav-link>' +
       '<span class="num">&#916;</span><span>AWS limits that changed</span></a></div>';
+    html += '<div class="nav-book"><a class="nav-book-title" href="#/practice" data-nav-link>' +
+      '<span class="num">&#9654;</span><span>Practice</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/glossary" data-nav-link>' +
       '<span class="num">&#8801;</span><span>Glossary</span></a></div>';
     html += '<div class="nav-book"><a class="nav-book-title" href="#/sources" data-nav-link>' +
@@ -531,6 +533,8 @@
     annotateTerms(main);
     renderImports(main);
     mountExercises(main, mod);
+    mountSqlExercises(main, mod);
+    mountAwsWidgets(main, mod);
     paintProgress();
     if (anchor) {
       var target = document.getElementById(anchor);
@@ -741,6 +745,40 @@
     });
   }
 
+  var sqlExercisesPromise = null;
+  function loadSqlExercises() {
+    if (!sqlExercisesPromise) {
+      sqlExercisesPromise = getJson('sql-exercises.json').catch(function () { return {}; });
+    }
+    return sqlExercisesPromise;
+  }
+
+  function mountSqlExercises(main, mod) {
+    if (!window.PrepSqlRunner || !mod) return;
+    loadSqlExercises().then(function (data) {
+      var list = data && data[mod.slug];
+      if (!list || !list.length) return;
+      window.PrepSqlRunner.mount(main, list);
+    });
+  }
+
+  var awsWidgetsPromise = null;
+  function loadAwsWidgets() {
+    if (!awsWidgetsPromise) {
+      awsWidgetsPromise = getJson('aws-widgets.json').catch(function () { return {}; });
+    }
+    return awsWidgetsPromise;
+  }
+
+  function mountAwsWidgets(main, mod) {
+    if (!window.PrepAwsWidgets || !mod) return;
+    loadAwsWidgets().then(function (data) {
+      var list = data && data[mod.slug];
+      if (!list || !list.length) return;
+      window.PrepAwsWidgets.mount(main, list);
+    });
+  }
+
   /* ------------------------------------------------------- copy code blocks
      Every <pre> gets a Copy button. The text to copy is captured before the
      button is appended, so the button label never ends up on the clipboard. */
@@ -868,6 +906,14 @@
           if (el) el.scrollIntoView({ block: 'start' });
         }
       });
+      return;
+    }
+    if (path === '/practice') {
+      if (window.PrepPractice) {
+        window.PrepPractice.mount(main);
+      } else {
+        main.innerHTML = '<h1>Practice</h1><p>The practice runner did not load.</p>';
+      }
       return;
     }
     if (path === '/glossary') {
