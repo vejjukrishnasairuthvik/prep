@@ -653,3 +653,22 @@ footer.site {
 .glossary { margin: 0 0 22px; }
 .glossary dt { font-weight: 650; font-size: 14.5px; margin-top: 14px; }
 .glossary dd { margin: 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--text, #e8eef5); }
+
+/* inline glossary terms */
+.gt { position: relative; border-bottom: 1px dotted rgba(140, 170, 210, .8); cursor: help; }
+.gt:focus { outline: 2px solid rgba(120, 170, 255, .55); outline-offset: 2px; border-radius: 2px; }
+.gt::after {
+  content: attr(data-def);
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 40;
+  width: max-content; max-width: min(21rem, calc(100vw - 2.5rem));
+  padding: 9px 11px; border-radius: 8px;
+  background: #10161f; color: #e9eef6; border: 1px solid rgba(120, 170, 255, .35);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
+  font-size: 13px; line-height: 1.5; font-weight: 400; letter-spacing: 0;
+  text-align: left; white-space: normal;
+  opacity: 0; visibility: hidden; transform: translateY(-3px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.gt.gt-flip::after { left: auto; right: 0; }
+.gt:hover::after, .gt:focus::after, .gt:focus-visible::after { opacity: 1; visibility: visible; transform: translateY(0); }
+.section > .prose { overflow-x: clip; }
