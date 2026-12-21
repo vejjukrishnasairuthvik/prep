@@ -398,6 +398,7 @@
       data.intro_html + '</div></details>';
 
     main.innerHTML = html;
+    renderSchemaBox(main, key);
   }
 
   /* ------------------------------------------------------------- glossary terms
@@ -596,6 +597,64 @@
     html += '<footer class="site">Sources were fetched and checked when this page was built (' + esc(data.verified_on) + '). ' +
       'Where a value is quota-dependent the row says so instead of quoting a number.' + SOURCES_LINK + '</footer>';
     main.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------- book schema box
+     The SQL book never prints a schema; the drills imply one. This renders the
+     tables and columns the drills actually show, with a line on where each was
+     seen, so the box cannot claim more than the book supports. */
+  function renderSchemaBox(main, key) {
+    if (key !== 'sql') return;
+    getJson('schema.json').then(function (data) {
+      var head = main.querySelector('.page-head');
+      if (!head || !data || !data.tables) return;
+      var box = document.createElement('details');
+      box.className = 'schema-box';
+      var summary = document.createElement('summary');
+      summary.textContent = data.title + ' (' + data.tables.length + ' tables)';
+      box.appendChild(summary);
+      var body = document.createElement('div');
+      body.className = 'schema-body';
+      var intro = document.createElement('p');
+      intro.className = 'schema-intro';
+      intro.textContent = data.intro;
+      body.appendChild(intro);
+      data.tables.forEach(function (table) {
+        var row = document.createElement('div');
+        row.className = 'schema-table';
+        var name = document.createElement('div');
+        name.className = 'schema-name';
+        name.textContent = table.name;
+        row.appendChild(name);
+        var cols = document.createElement('div');
+        cols.className = 'schema-cols';
+        table.columns.forEach(function (col) {
+          var chip = document.createElement('code');
+          chip.textContent = col;
+          cols.appendChild(chip);
+        });
+        row.appendChild(cols);
+        var note = document.createElement('div');
+        note.className = 'schema-note';
+        note.textContent = table.note;
+        row.appendChild(note);
+        body.appendChild(row);
+      });
+      if (data.indexes && data.indexes.length) {
+        var idx = document.createElement('p');
+        idx.className = 'schema-note';
+        idx.textContent = 'Index: ' + data.indexes.join('; ');
+        body.appendChild(idx);
+      }
+      if (data.values) {
+        var vals = document.createElement('p');
+        vals.className = 'schema-note';
+        vals.textContent = data.values;
+        body.appendChild(vals);
+      }
+      box.appendChild(body);
+      head.parentNode.insertBefore(box, head.nextSibling);
+    });
   }
 
   /* ------------------------------------------------- module import summary
