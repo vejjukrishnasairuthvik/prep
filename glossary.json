@@ -1,0 +1,116 @@
+{
+ "title": "Plain-English glossary",
+ "intro": "The jargon that turns up in these workbooks and in interviews, each in one or two sentences. Every definition is written for this site.",
+ "terms": [
+  {
+   "term": "SARGable",
+   "area": "sql",
+   "definition": "A search condition is SARGable when the database can use an index to answer it. Wrapping the column in a function, as in WHERE upper(name) = 'ASHA', usually makes it non-SARGable, so the engine reads every row instead."
+  },
+  {
+   "term": "MVCC",
+   "area": "sql",
+   "definition": "Multiversion concurrency control. Rather than locking rows against readers, the database keeps several versions of a row and shows each transaction the version that was current when it started, so readers never block writers."
+  },
+  {
+   "term": "WAL",
+   "area": "sql",
+   "definition": "Write-ahead log. Every change is written to a log and flushed before the data pages are updated, so after a crash the database can replay the log and arrive at the committed state."
+  },
+  {
+   "term": "heap tuple",
+   "area": "sql",
+   "definition": "PostgreSQL's name for one version of a row stored on disk. An UPDATE writes a new tuple and marks the old one dead, which is why vacuum exists."
+  },
+  {
+   "term": "index",
+   "area": "sql",
+   "definition": "A separate structure, usually a B-tree, that lets the database find rows without reading every one. It speeds up reads and slows down writes."
+  },
+  {
+   "term": "idempotent",
+   "area": "general",
+   "definition": "An operation that gives the same result whether you run it once or five times. Deleting a row by id is idempotent; appending to a list is not. Queues deliver at least once, so handlers should be idempotent."
+  },
+  {
+   "term": "ARN",
+   "area": "aws",
+   "definition": "Amazon Resource Name: the string that names one AWS resource, for example arn:aws:s3:::my-bucket/reports/*. Policies and logs refer to resources by ARN."
+  },
+  {
+   "term": "ENI",
+   "area": "aws",
+   "definition": "Elastic Network Interface: the virtual network card a resource gets inside a VPC. A Lambda placed in a VPC gets one, which is part of why those functions have extra cold-start work."
+  },
+  {
+   "term": "NAT",
+   "area": "aws",
+   "definition": "Network address translation. A NAT gateway lets resources in a private subnet make outbound connections to the internet while refusing inbound ones."
+  },
+  {
+   "term": "TTL",
+   "area": "general",
+   "definition": "Time to live: how long something stays valid. A cache entry, a DNS record, a DynamoDB item that deletes itself after a timestamp, or a presigned URL."
+  },
+  {
+   "term": "p99",
+   "area": "general",
+   "definition": "The 99th percentile latency: the value that 99 percent of requests finish under. A p99 of 300 ms means one request in a hundred is slower than 300 ms."
+  },
+  {
+   "term": "GIL",
+   "area": "python",
+   "definition": "Global Interpreter Lock. CPython runs only one thread at a time inside the interpreter, so threads help with waiting such as network calls, and do not help with CPU-heavy work; processes do."
+  },
+  {
+   "term": "amortised O(1)",
+   "area": "python",
+   "definition": "A cost averaged across many operations. Appending to a Python list is amortised constant time: most appends are cheap and the occasional resize is paid for by the cheap ones before it."
+  },
+  {
+   "term": "hash table",
+   "area": "python",
+   "definition": "A structure that maps a key to a slot using a hash of the key, so a lookup takes roughly constant time. Python dicts and sets are hash tables."
+  },
+  {
+   "term": "claim check",
+   "area": "aws",
+   "definition": "A pattern where a message carries a reference to a large payload stored elsewhere, such as an S3 key, instead of the payload itself, which keeps the message small."
+  },
+  {
+   "term": "dead-letter queue",
+   "area": "aws",
+   "definition": "A queue that receives messages a consumer failed to process after the configured number of attempts, so they can be inspected instead of retried forever."
+  },
+  {
+   "term": "execution context",
+   "area": "aws",
+   "definition": "The sandbox a Lambda runs in: the runtime, your loaded code and its /tmp space. A warm invocation reuses it; a cold start builds a new one."
+  },
+  {
+   "term": "cold start",
+   "area": "aws",
+   "definition": "The first invocation of a function in a fresh execution context. It includes starting the runtime and running your module-level code, so it is slower than a warm call."
+  },
+  {
+   "term": "visibility timeout",
+   "area": "aws",
+   "definition": "In SQS, the period during which a received message is hidden from other consumers. If the consumer does not delete it in time, it becomes visible again and can be processed twice."
+  },
+  {
+   "term": "partition key",
+   "area": "aws",
+   "definition": "In DynamoDB, the key that decides which partition stores an item. Asking by partition key is fast; anything else becomes a scan."
+  },
+  {
+   "term": "fan-out",
+   "area": "aws",
+   "definition": "One message delivered to many subscribers, as with an SNS topic that fans a single publish out to several queues."
+  },
+  {
+   "term": "backpressure",
+   "area": "general",
+   "definition": "What happens when work arrives faster than it can be processed. A queue absorbs the difference until the queue itself becomes the limit."
+  }
+ ]
+}
