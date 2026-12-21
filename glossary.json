@@ -30,7 +30,7 @@
   {
    "term": "eventual consistency",
    "area": "aws",
-   "definition": "A guarantee that a write will be visible everywhere after some delay, rather than immediately. S3 and DynamoDB behave this way by default."
+   "definition": "A guarantee that a write becomes visible after some delay rather than immediately. DynamoDB table and LSI reads are eventually consistent by default; S3 has been strongly consistent for read-after-write since December 2020."
   },
   {
    "term": "execution context",
@@ -205,12 +205,7 @@
   {
    "term": "index",
    "area": "sql",
-   "definition": "A separate structure, usually a B-tree, that lets the database find rows without reading every one. It speeds up reads and slows down writes."
-  },
-  {
-   "term": "index (database)",
-   "area": "sql",
-   "definition": "A separate sorted structure the database keeps beside a table so it can find rows without reading every one. It speeds reads and slows writes."
+   "definition": "A separate sorted structure, usually a B-tree, that the database keeps beside a table so it can find rows without reading every one. It speeds up reads and slows down writes."
   },
   {
    "term": "join",
