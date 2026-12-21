@@ -751,3 +751,21 @@ pre code { display: block; }
   .top-actions .icon-btn { padding: 0 10px; }
   .topbar .brand { font-size: 15px; }
 }
+
+/* module import summary */
+.imports-box {
+  margin: 0 0 18px; border: 1px solid var(--border, #24303e); border-radius: 10px;
+  background: var(--panel, #141b24); overflow: hidden;
+}
+.imports-box > summary {
+  cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--text, #e8eef5);
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+.imports-box > summary::-webkit-details-marker { display: none; }
+.imports-box > summary::before {
+  content: "+"; font-family: var(--mono, monospace); color: var(--accent, #4cc2ff); font-weight: 700;
+}
+.imports-box[open] > summary::before { content: "\2212"; }
+.imports-box ul { margin: 0; padding: 4px 16px 14px 30px; }
+.imports-box li { font-size: 13.5px; line-height: 1.6; color: var(--muted, #93a2b3); margin: 5px 0; }
+.imports-box code { color: var(--text, #e8eef5); background: var(--panel-2, #1b2431); padding: 1px 6px; border-radius: 5px; }
