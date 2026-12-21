@@ -404,5 +404,249 @@
    "hint": "A list default is created once, when the function is defined. Use `None` as the default and create the list inside the function.",
    "solution": "def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n"
   }
+ ],
+ "1a-7": [
+  {
+   "id": "1a-7-e1",
+   "level": "Warm-up",
+   "title": "A comprehension with a filter",
+   "prompt": "Build `squares` as a list of the squares of the even numbers in `numbers`, using one comprehension.",
+   "starter": "numbers = [1, 2, 3, 4, 5, 6]\n\nsquares = []\n",
+   "tests": [
+    {
+     "name": "only the even numbers are squared",
+     "code": "assert squares == [4, 16, 36], f\"got {squares!r}\""
+    },
+    {
+     "name": "it still works when nothing is even",
+     "code": "numbers = [1, 3]\nsquares = [n * n for n in numbers if n % 2 == 0]\nassert squares == []"
+    }
+   ],
+   "hint": "`[n * n for n in numbers if n % 2 == 0]`: the filter goes after the loop, not before.",
+   "solution": "numbers = [1, 2, 3, 4, 5, 6]\n\nsquares = [n * n for n in numbers if n % 2 == 0]\n"
+  },
+  {
+   "id": "1a-7-e2",
+   "level": "Core",
+   "title": "Sort by a key",
+   "prompt": "Sort `people` by age, oldest first, into `ordered`. Each person is a dict with `name` and `age`.",
+   "starter": "people = [{\"name\": \"asha\", \"age\": 31}, {\"name\": \"ravi\", \"age\": 24}, {\"name\": \"meera\", \"age\": 45}]\n\nordered = people\n",
+   "tests": [
+    {
+     "name": "oldest first",
+     "code": "assert [p[\"name\"] for p in ordered] == [\"meera\", \"asha\", \"ravi\"], f\"got {[p['name'] for p in ordered]!r}\""
+    },
+    {
+     "name": "the original list is untouched",
+     "code": "assert people[0][\"name\"] == \"asha\""
+    }
+   ],
+   "hint": "`sorted(people, key=lambda p: p[\"age\"], reverse=True)` returns a new list; `.sort()` would change the original.",
+   "solution": "people = [{\"name\": \"asha\", \"age\": 31}, {\"name\": \"ravi\", \"age\": 24}, {\"name\": \"meera\", \"age\": 45}]\n\nordered = sorted(people, key=lambda p: p[\"age\"], reverse=True)\n"
+  },
+  {
+   "id": "1a-7-e3",
+   "level": "Twist",
+   "title": "The comprehension that builds lists of lists",
+   "prompt": "`flat` should be one flat list of all the numbers, but it is a list of lists. Fix it.",
+   "starter": "rows = [[1, 2], [3, 4], [5]]\n\nflat = [row for row in rows]\n",
+   "tests": [
+    {
+     "name": "it is flat",
+     "code": "assert flat == [1, 2, 3, 4, 5], f\"got {flat!r}\""
+    },
+    {
+     "name": "it still handles an empty row",
+     "code": "rows = [[1], [], [2]]\nflat = [n for row in rows for n in row]\nassert flat == [1, 2]"
+    }
+   ],
+   "hint": "Two `for` clauses in one comprehension, outer first: `[n for row in rows for n in row]`.",
+   "solution": "rows = [[1, 2], [3, 4], [5]]\n\nflat = [n for row in rows for n in row]\n"
+  }
+ ],
+ "1a-8": [
+  {
+   "id": "1a-8-e1",
+   "level": "Warm-up",
+   "title": "Read JSON and total a field",
+   "prompt": "`/tmp/orders.json` holds a list of orders. Set `paid_total` to the sum of `total_cents` for orders whose status is `paid`.",
+   "starter": "import json\n\nwith open(\"/tmp/orders.json\") as handle:\n    orders = json.load(handle)\n\npaid_total = 0\n",
+   "tests": [
+    {
+     "name": "the paid total is right",
+     "code": "assert paid_total == 112500, f\"got {paid_total}\""
+    },
+    {
+     "name": "it used the file, not a hardcoded number",
+     "code": "assert isinstance(orders, list) and len(orders) == 4"
+    }
+   ],
+   "hint": "Loop the orders, add `order[\"total_cents\"]` when `order[\"status\"] == \"paid\"`. The two paid orders are 12500 and 100000.",
+   "solution": "import json\n\nwith open(\"/tmp/orders.json\") as handle:\n    orders = json.load(handle)\n\npaid_total = 0\nfor order in orders:\n    if order[\"status\"] == \"paid\":\n        paid_total += order[\"total_cents\"]\n"
+  },
+  {
+   "id": "1a-8-e2",
+   "level": "Core",
+   "title": "Read CSV with DictReader",
+   "prompt": "`/tmp/users.csv` has columns `name,email,plan`. Count how many users are on the `pro` plan into `pro_count`.",
+   "starter": "import csv\n\npro_count = 0\n",
+   "tests": [
+    {
+     "name": "two users are pro",
+     "code": "assert pro_count == 2, f\"got {pro_count}\""
+    },
+    {
+     "name": "the header was not counted as a row",
+     "code": "assert pro_count != 3, \"the header row is not data; DictReader handles that for you\""
+    }
+   ],
+   "hint": "`csv.DictReader(handle)` gives one dict per row keyed by the header, so `row[\"plan\"]` works directly.",
+   "solution": "import csv\n\npro_count = 0\nwith open(\"/tmp/users.csv\") as handle:\n    for row in csv.DictReader(handle):\n        if row[\"plan\"] == \"pro\":\n            pro_count += 1\n"
+  },
+  {
+   "id": "1a-8-e3",
+   "level": "Twist",
+   "title": "A missing file is not a crash",
+   "prompt": "`read_lines(path)` should return the lines of a file, and an empty list when the file does not exist. Right now it raises.",
+   "starter": "def read_lines(path):\n    with open(path) as handle:\n        return handle.read().splitlines()\n",
+   "tests": [
+    {
+     "name": "a real file works",
+     "code": "lines = read_lines(\"/tmp/users.csv\")\nassert lines[0].startswith(\"name,email\"), f\"got {lines[:1]!r}\""
+    },
+    {
+     "name": "a missing file returns []",
+     "code": "assert read_lines(\"/tmp/nope.txt\") == [], \"a missing file should not raise\""
+    }
+   ],
+   "hint": "Catch `FileNotFoundError` around the `open` and return `[]` from the except block.",
+   "solution": "def read_lines(path):\n    try:\n        with open(path) as handle:\n            return handle.read().splitlines()\n    except FileNotFoundError:\n        return []\n"
+  }
+ ],
+ "1a-9": [
+  {
+   "id": "1a-9-e1",
+   "level": "Warm-up",
+   "title": "Catch one specific error",
+   "prompt": "`to_int(text)` should return the number, or `None` when the text is not a number.",
+   "starter": "def to_int(text):\n    return int(text)\n",
+   "tests": [
+    {
+     "name": "a number works",
+     "code": "assert to_int(\"42\") == 42, f\"got {to_int('42')!r}\""
+    },
+    {
+     "name": "bad text gives None",
+     "code": "assert to_int(\"forty-two\") is None, f\"got {to_int('forty-two')!r}\""
+    }
+   ],
+   "hint": "Wrap `int(text)` in `try:` and `except ValueError: return None`. Catching ValueError specifically keeps real bugs visible.",
+   "solution": "def to_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\n"
+  },
+  {
+   "id": "1a-9-e2",
+   "level": "Core",
+   "title": "Raise with a useful message",
+   "prompt": "Write `withdraw(balance, amount)` that raises `ValueError(\"insufficient funds\")` when the amount is larger than the balance, and returns the new balance otherwise.",
+   "starter": "def withdraw(balance, amount):\n    return balance - amount\n",
+   "tests": [
+    {
+     "name": "a normal withdrawal",
+     "code": "assert withdraw(100, 30) == 70, f\"got {withdraw(100, 30)!r}\""
+    },
+    {
+     "name": "overdraft raises ValueError",
+     "code": "try:\n    withdraw(10, 30)\nexcept ValueError as err:\n    assert \"insufficient funds\" in str(err), f\"got {str(err)!r}\"\nelse:\n    raise AssertionError(\"no error was raised\")"
+    }
+   ],
+   "hint": "Check first, then raise: `if amount > balance: raise ValueError(\"insufficient funds\")`.",
+   "solution": "def withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n"
+  },
+  {
+   "id": "1a-9-e3",
+   "level": "Twist",
+   "title": "The except that hides bugs",
+   "prompt": "This catches everything, including your own typos, and returns 0. Narrow it so only a division by zero is caught.",
+   "starter": "def safe_divide(a, b):\n    try:\n        return a / b\n    except:\n        return 0\n",
+   "tests": [
+    {
+     "name": "a normal division",
+     "code": "assert safe_divide(10, 2) == 5, f\"got {safe_divide(10, 2)!r}\""
+    },
+    {
+     "name": "divide by zero returns 0",
+     "code": "assert safe_divide(1, 0) == 0, f\"got {safe_divide(1, 0)!r}\""
+    },
+    {
+     "name": "a typo is not swallowed",
+     "code": "try:\n    safe_divide(\"a\", 2)\nexcept TypeError:\n    pass\nelse:\n    raise AssertionError(\"a TypeError should not be hidden\")"
+    }
+   ],
+   "hint": "Replace the bare `except:` with `except ZeroDivisionError:`. A bare except catches everything, including the bugs you want to see.",
+   "solution": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n"
+  }
+ ],
+ "1a-10": [
+  {
+   "id": "1a-10-e1",
+   "level": "Warm-up",
+   "title": "Read a response without a network",
+   "prompt": "`response` stands in for a real HTTP response: a dict with `status_code` and a `json()` function. Set `name` to the `name` field when the status is 200, otherwise set it to `\"error\"`.",
+   "starter": "response = {\"status_code\": 200, \"json\": lambda: {\"name\": \"asha\", \"plan\": \"pro\"}}\n\nname = \"\"\n",
+   "tests": [
+    {
+     "name": "a 200 gives the name",
+     "code": "assert name == \"asha\", f\"got {name!r}\""
+    },
+    {
+     "name": "a 500 gives error",
+     "code": "response = {\"status_code\": 500, \"json\": lambda: {}}\nname = response[\"json\"]()[\"name\"] if response[\"status_code\"] == 200 else \"error\"\nassert name == \"error\""
+    }
+   ],
+   "hint": "Check `response[\"status_code\"] == 200` first, then call `response[\"json\"]()` and read `[\"name\"]`.",
+   "solution": "response = {\"status_code\": 200, \"json\": lambda: {\"name\": \"asha\", \"plan\": \"pro\"}}\n\nif response[\"status_code\"] == 200:\n    name = response[\"json\"]()[\"name\"]\nelse:\n    name = \"error\"\n"
+  },
+  {
+   "id": "1a-10-e2",
+   "level": "Core",
+   "title": "Your first class",
+   "prompt": "Write a class `Counter` with `increment()` adding one and `value` returning the count. It starts at zero.",
+   "starter": "class Counter:\n    pass\n",
+   "tests": [
+    {
+     "name": "it starts at zero",
+     "code": "c = Counter()\nassert c.value == 0, f\"got {c.value!r}\""
+    },
+    {
+     "name": "increment works",
+     "code": "c = Counter()\nc.increment()\nc.increment()\nassert c.value == 2, f\"got {c.value!r}\""
+    },
+    {
+     "name": "two counters are independent",
+     "code": "a = Counter()\nb = Counter()\na.increment()\nassert b.value == 0, \"each instance needs its own count\""
+    }
+   ],
+   "hint": "Set `self.count = 0` in `__init__`, add a method that does `self.count += 1`, and expose `value` as a property returning `self.count`.",
+   "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self):\n        self.count += 1\n\n    @property\n    def value(self):\n        return self.count\n"
+  },
+  {
+   "id": "1a-10-e3",
+   "level": "Twist",
+   "title": "The class attribute shared by every instance",
+   "prompt": "Two counters share one list, so `a.add()` shows up in `b`. Fix it so each instance gets its own list.",
+   "starter": "class Bag:\n    items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def __init__(self):\n        pass\n",
+   "tests": [
+    {
+     "name": "a fresh bag is empty",
+     "code": "a = Bag()\nassert a.items == [], f\"got {a.items!r}\""
+    },
+    {
+     "name": "adding to one does not touch the other",
+     "code": "a = Bag()\nb = Bag()\na.add(\"x\")\nassert b.items == [], f\"b got {b.items!r}; the list is on the class, not the instance\""
+    }
+   ],
+   "hint": "A list defined in the class body is shared. Create it per instance in `__init__`: `self.items = []`.",
+   "solution": "class Bag:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n"
+  }
  ]
 }
