@@ -576,6 +576,77 @@
     main.innerHTML = html;
   }
 
+  /* ------------------------------------------------------- copy code blocks
+     Every <pre> gets a Copy button. The text to copy is captured before the
+     button is appended, so the button label never ends up on the clipboard. */
+  function decorateCodeBlocks(root) {
+    var pres = root.querySelectorAll('pre:not([data-copy])');
+    for (var i = 0; i < pres.length; i++) {
+      var pre = pres[i];
+      pre.setAttribute('data-copy', '1');
+      var code = pre.textContent;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy this code block');
+      btn.__code = code;
+      pre.appendChild(btn);
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject(new Error('copy refused'));
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(area);
+      }
+    });
+  }
+
+  function wireCopyButtons() {
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest && event.target.closest('.copy-btn');
+      if (!btn) return;
+      event.preventDefault();
+      copyText(btn.__code || '').then(function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+      }, function () {
+        btn.textContent = 'Press Ctrl+C';
+      });
+      setTimeout(function () {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1400);
+    });
+  }
+
+  wireCopyButtons();
+
+  function watchCode() {
+    var main = document.getElementById('main');
+    if (!main) return;
+    decorateCodeBlocks(main);
+    if (main.__codeWatch) return;
+    main.__codeWatch = true;
+    new MutationObserver(function () { decorateCodeBlocks(main); })
+      .observe(main, { childList: true, subtree: true });
+  }
+
   /* ------------------------------------------------------------- routing */
   function parseHash() {
     var raw = location.hash.replace(/^#/, '');
@@ -591,6 +662,7 @@
     document.body.removeAttribute('data-nav');
     markCurrent(path);
     window.scrollTo({ top: 0, behavior: 'auto' });
+    watchCode();
 
     if (path === '/' || path === '') {
       renderHome(main);
