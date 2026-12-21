@@ -1,0 +1,69 @@
+{
+ "1a-1": [
+  {
+   "id": "1a-1-e1",
+   "level": "Warm-up",
+   "title": "Build one sentence with an f-string",
+   "prompt": "The two variables are already there. Build the sentence in `message` with an f-string, then print it. Expected output: Ruthvik is 24 years old",
+   "starter": "name = \"Ruthvik\"\nage = 24\n\n# Build the sentence here, using an f-string.\nmessage = \"\"\n\nprint(message)\n",
+   "tests": [
+    {
+     "name": "message is the exact sentence",
+     "code": "assert message == \"Ruthvik is 24 years old\", f\"expected 'Ruthvik is 24 years old', got {message!r}\""
+    },
+    {
+     "name": "message is a string, not None",
+     "code": "import inspect\nassert isinstance(message, str), f\"message is {type(message).__name__}, not str\""
+    }
+   ],
+   "hint": "An f-string is a normal string with an f in front, and the variable goes inside curly braces: f\"{name} is {age} years old\".",
+   "solution": "name = \"Ruthvik\"\nage = 24\n\nmessage = f\"{name} is {age} years old\"\n\nprint(message)\n"
+  },
+  {
+   "id": "1a-1-e2",
+   "level": "Core",
+   "title": "Write describe(name, age) from scratch",
+   "prompt": "Write a function `describe(name, age)` that returns one sentence: `<name> is <age> years old`. Return it, do not print it.",
+   "starter": "def describe(name, age):\n    # return the sentence here\n    pass\n",
+   "tests": [
+    {
+     "name": "describe(\"Asha\", 31)",
+     "code": "assert describe(\"Asha\", 31) == \"Asha is 31 years old\", f\"got {describe('Asha', 31)!r}\""
+    },
+    {
+     "name": "describe(\"Ravi\", 7)",
+     "code": "assert describe(\"Ravi\", 7) == \"Ravi is 7 years old\", f\"got {describe('Ravi', 7)!r}\""
+    },
+    {
+     "name": "it returns a string, not None",
+     "code": "result = describe(\"A\", 1)\nassert isinstance(result, str), f\"returned {type(result).__name__}; did you print instead of return?\""
+    }
+   ],
+   "hint": "One line in the body: return f\"{name} is {age} years old\". If you print it, the function returns None and the third test says so.",
+   "solution": "def describe(name, age):\n    return f\"{name} is {age} years old\"\n"
+  },
+  {
+   "id": "1a-1-e3",
+   "level": "Twist",
+   "title": "Fix the type bug",
+   "prompt": "This code raises `TypeError: can't multiply sequence by non-int of type 'str'`, because `price` is text. Fix it so `total` is a number and prints Total: 59.97",
+   "starter": "price = \"19.99\"\nquantity = 3\n\ntotal = price * quantity\nprint(f\"Total: {total}\")\n",
+   "tests": [
+    {
+     "name": "total is a float, not a string",
+     "code": "assert isinstance(total, float), f\"total is {type(total).__name__}; convert the string with float()\""
+    },
+    {
+     "name": "the arithmetic is right",
+     "code": "assert round(total, 2) == 59.97, f\"expected 59.97, got {round(total, 2)}\""
+    },
+    {
+     "name": "it prints two decimal places",
+     "code": "assert f\"{total:.2f}\" == \"59.97\", f\"got {f'{total:.2f}'!r}\""
+    }
+   ],
+   "hint": "float(price) turns the text into a number. Then f\"{total:.2f}\" prints it with exactly two decimals instead of 59.970000000000006.",
+   "solution": "price = float(\"19.99\")\nquantity = 3\n\ntotal = price * quantity\nprint(f\"Total: {total:.2f}\")\n"
+  }
+ ]
+}
