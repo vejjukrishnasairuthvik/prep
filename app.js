@@ -400,6 +400,56 @@
     main.innerHTML = html;
   }
 
+  /* ------------------------------------------------------------- glossary terms
+     Wrap the first mention of each glossary term in lesson prose so a reader can
+     get the definition without leaving the lesson. The definition lives in the
+     DOM, so it works offline and with no extra request beyond glossary.json. */
+  var glossaryPromise = null;
+  function loadGlossary() {
+    if (!glossaryPromise) {
+      glossaryPromise = getJson('glossary.json').catch(function () { return null; });
+    }
+    return glossaryPromise;
+  }
+
+  function annotateTerms(root) {
+    loadGlossary().then(function (data) {
+      if (!data || !data.terms) return;
+      var blocks = root.querySelectorAll('.section > .prose');
+      if (!blocks.length) return;
+      var terms = data.terms.slice().sort(function (a, b) { return b.term.length - a.term.length; });
+      terms.forEach(function (term) {
+        var re = new RegExp('\\b' + term.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        for (var i = 0; i < blocks.length; i++) {
+          if (wrapTerm(blocks[i], re, term)) break;
+        }
+      });
+    });
+  }
+
+  function wrapTerm(block, re, term) {
+    var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentNode;
+      if (!parent || parent.closest('.gt, code, pre, a, h2, h3, h4, button')) continue;
+      var match = re.exec(node.nodeValue);
+      if (!match) continue;
+      var after = node.splitText(match.index);
+      after.splitText(match[0].length);
+      var span = document.createElement('span');
+      span.className = 'gt';
+      span.tabIndex = 0;
+      span.setAttribute('role', 'button');
+      span.setAttribute('data-def', term.definition);
+      span.textContent = after.nodeValue;
+      after.parentNode.replaceChild(span, after);
+      if (span.getBoundingClientRect().left > window.innerWidth * 0.55) span.className += ' gt-flip';
+      return true;
+    }
+    return false;
+  }
+
   function renderModule(main, key, data, slug, anchor) {
     var book = bookMeta(key);
     var mod = data.modules.filter(function (m) { return m.slug === slug; })[0];
@@ -456,6 +506,7 @@
       'The answers on this page are the answer-key text, unedited.' + SOURCES_LINK + '</footer>';
 
     main.innerHTML = html;
+    annotateTerms(main);
     paintProgress();
     if (anchor) {
       var target = document.getElementById(anchor);
