@@ -65,5 +65,344 @@
    "hint": "float(price) turns the text into a number. Then f\"{total:.2f}\" prints it with exactly two decimals instead of 59.970000000000006.",
    "solution": "price = float(\"19.99\")\nquantity = 3\n\ntotal = price * quantity\nprint(f\"Total: {total:.2f}\")\n"
   }
+ ],
+ "1a-2": [
+  {
+   "id": "1a-2-e1",
+   "level": "Warm-up",
+   "title": "Even or odd with one if",
+   "prompt": "`n` is already set. Set `label` to `\"even\"` when `n` is even and `\"odd\"` otherwise, using `%`.",
+   "starter": "n = 7\n\n# Set label here.\nlabel = \"\"\n",
+   "tests": [
+    {
+     "name": "n = 7 gives odd",
+     "code": "assert label == \"odd\", f\"got {label!r} for n=7\""
+    },
+    {
+     "name": "it uses the remainder, not the number itself",
+     "code": "n = 8\nlabel = \"even\" if n % 2 == 0 else \"odd\"\nassert label == \"even\""
+    }
+   ],
+   "hint": "`n % 2 == 0` is the test. A conditional expression puts it on one line: `\"even\" if n % 2 == 0 else \"odd\"`.",
+   "solution": "n = 7\n\nlabel = \"even\" if n % 2 == 0 else \"odd\"\n"
+  },
+  {
+   "id": "1a-2-e2",
+   "level": "Core",
+   "title": "Write grade(score) with boundaries",
+   "prompt": "Write `grade(score)` returning `\"A\"` for 90 and above, `\"B\"` for 80-89, `\"C\"` for 70-79, and `\"F\"` below 70.",
+   "starter": "def grade(score):\n    # your branches here\n    pass\n",
+   "tests": [
+    {
+     "name": "90 is an A",
+     "code": "assert grade(90) == \"A\", f\"got {grade(90)!r}\""
+    },
+    {
+     "name": "89 is a B",
+     "code": "assert grade(89) == \"B\", f\"got {grade(89)!r}\""
+    },
+    {
+     "name": "70 is a C",
+     "code": "assert grade(70) == \"C\", f\"got {grade(70)!r}\""
+    },
+    {
+     "name": "69 is an F",
+     "code": "assert grade(69) == \"F\", f\"got {grade(69)!r}\""
+    }
+   ],
+   "hint": "Test from the top down with `if`/`elif`: `if score >= 90: return \"A\"` and so on, with `else: return \"F\"` at the end.",
+   "solution": "def grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    else:\n        return \"F\"\n"
+  },
+  {
+   "id": "1a-2-e3",
+   "level": "Twist",
+   "title": "Fix the always-true condition",
+   "prompt": "`between` should be True only for numbers from 6 to 9 inclusive, but it returns True for 4 and 12 as well. Fix the condition.",
+   "starter": "def between(x):\n    if x > 5 or x < 10:\n        return True\n    return False\n",
+   "tests": [
+    {
+     "name": "6 is inside",
+     "code": "assert between(6) is True, \"6 should be inside\""
+    },
+    {
+     "name": "9 is inside",
+     "code": "assert between(9) is True, \"9 should be inside\""
+    },
+    {
+     "name": "4 is outside",
+     "code": "assert between(4) is False, \"4 should be outside; or makes it true\""
+    },
+    {
+     "name": "12 is outside",
+     "code": "assert between(12) is False, \"12 should be outside; or makes it true\""
+    }
+   ],
+   "hint": "`or` is true when either side is true, so almost every number passes. Both bounds must hold at once: use `and`.",
+   "solution": "def between(x):\n    if x > 5 and x < 10:\n        return True\n    return False\n"
+  }
+ ],
+ "1a-3": [
+  {
+   "id": "1a-3-e1",
+   "level": "Warm-up",
+   "title": "Index and slice",
+   "prompt": "`word = \"interview\"`. Set `first` to its first character and `last` to its last character, using indexing.",
+   "starter": "word = \"interview\"\n\nfirst = \"\"\nlast = \"\"\n",
+   "tests": [
+    {
+     "name": "first is i",
+     "code": "assert first == \"i\", f\"got {first!r}\""
+    },
+    {
+     "name": "last is w",
+     "code": "assert last == \"w\", f\"got {last!r}\""
+    },
+    {
+     "name": "last works by negative index too",
+     "code": "assert word[-1] == \"w\""
+    }
+   ],
+   "hint": "Indexing starts at 0, so `word[0]` is the first character. `word[-1]` counts from the end.",
+   "solution": "word = \"interview\"\n\nfirst = word[0]\nlast = word[-1]\n"
+  },
+  {
+   "id": "1a-3-e2",
+   "level": "Core",
+   "title": "Write initials(full_name)",
+   "prompt": "Write `initials(full_name)` returning the first letter of each word, each followed by a dot: `\"Ruthvik Vejju\"` gives `\"R.V.\"`.",
+   "starter": "def initials(full_name):\n    # split, take the first letter of each part, join with dots\n    pass\n",
+   "tests": [
+    {
+     "name": "two words",
+     "code": "assert initials(\"Ruthvik Vejju\") == \"R.V.\", f\"got {initials('Ruthvik Vejju')!r}\""
+    },
+    {
+     "name": "three words",
+     "code": "assert initials(\"Asha Ravi Kumar\") == \"A.R.K.\", f\"got {initials('Asha Ravi Kumar')!r}\""
+    },
+    {
+     "name": "one word",
+     "code": "assert initials(\"Meera\") == \"M.\", f\"got {initials('Meera')!r}\""
+    }
+   ],
+   "hint": "`full_name.split()` gives the words. For each word take `word[0]`, uppercase it, add a dot, and `\"\".join(...)` the pieces.",
+   "solution": "def initials(full_name):\n    parts = full_name.split()\n    return \"\".join(part[0].upper() + \".\" for part in parts)\n"
+  },
+  {
+   "id": "1a-3-e3",
+   "level": "Twist",
+   "title": "Strings do not change in place",
+   "prompt": "This prints `[  hello  ]` with the spaces still there. Fix it so `clean` holds the stripped, lowercased text.",
+   "starter": "raw = \"  HELLO  \"\nclean = raw.strip()\nclean.lower()\nprint(f\"[{clean}]\")\n",
+   "tests": [
+    {
+     "name": "clean has no spaces",
+     "code": "assert clean == \"hello\", f\"got {clean!r}\""
+    },
+    {
+     "name": "it is lowercase",
+     "code": "assert clean.islower(), f\"got {clean!r}\""
+    }
+   ],
+   "hint": "String methods return a new string and never change the old one. You have to keep the result: `clean = clean.lower()`.",
+   "solution": "raw = \"  HELLO  \"\nclean = raw.strip().lower()\nprint(f\"[{clean}]\")\n"
+  }
+ ],
+ "1a-4": [
+  {
+   "id": "1a-4-e1",
+   "level": "Warm-up",
+   "title": "Total a list with a loop",
+   "prompt": "Add every number in `prices` into `total` using a `for` loop. Do not use `sum()`.",
+   "starter": "prices = [12500, 25000, 4999]\n\ntotal = 0\n# your loop here\n",
+   "tests": [
+    {
+     "name": "the total is right",
+     "code": "assert total == 42499, f\"got {total}\""
+    },
+    {
+     "name": "it works for an empty list",
+     "code": "prices = []\ntotal = 0\nfor p in prices:\n    total += p\nassert total == 0"
+    }
+   ],
+   "hint": "Start at 0 and add each item inside the loop: `for price in prices: total += price`.",
+   "solution": "prices = [12500, 25000, 4999]\n\ntotal = 0\nfor price in prices:\n    total += price\n"
+  },
+  {
+   "id": "1a-4-e2",
+   "level": "Core",
+   "title": "Write evens(numbers)",
+   "prompt": "Write `evens(numbers)` returning a new list of the even numbers, in the same order.",
+   "starter": "def evens(numbers):\n    pass\n",
+   "tests": [
+    {
+     "name": "mixed list",
+     "code": "assert evens([1, 2, 3, 4]) == [2, 4], f\"got {evens([1, 2, 3, 4])!r}\""
+    },
+    {
+     "name": "keeps order",
+     "code": "assert evens([10, 3, 8, 5]) == [10, 8], f\"got {evens([10, 3, 8, 5])!r}\""
+    },
+    {
+     "name": "empty list stays empty",
+     "code": "assert evens([]) == [], f\"got {evens([])!r}\""
+    }
+   ],
+   "hint": "Build a new list and append the items that pass `n % 2 == 0`. Returning `[]` for an empty input happens for free.",
+   "solution": "def evens(numbers):\n    out = []\n    for n in numbers:\n        if n % 2 == 0:\n            out.append(n)\n    return out\n"
+  },
+  {
+   "id": "1a-4-e3",
+   "level": "Twist",
+   "title": "Do not remove while looping",
+   "prompt": "`drop_negatives` should return only the non-negative numbers, but it skips values because it removes items from the list it is looping over. Fix it.",
+   "starter": "def drop_negatives(numbers):\n    for n in numbers:\n        if n < 0:\n            numbers.remove(n)\n    return numbers\n",
+   "tests": [
+    {
+     "name": "no negatives left",
+     "code": "assert drop_negatives([-1, 2, -3, 4]) == [2, 4], f\"got {drop_negatives([-1, 2, -3, 4])!r}\""
+    },
+    {
+     "name": "back-to-back negatives are both dropped",
+     "code": "assert drop_negatives([-1, -2, 3]) == [3], f\"got {drop_negatives([-1, -2, 3])!r}\""
+    },
+    {
+     "name": "nothing to drop",
+     "code": "assert drop_negatives([1, 2]) == [1, 2]"
+    }
+   ],
+   "hint": "Removing from a list while iterating shifts the remaining items under the loop. Build a new list instead: `out = [n for n in numbers if n >= 0]`.",
+   "solution": "def drop_negatives(numbers):\n    return [n for n in numbers if n >= 0]\n"
+  }
+ ],
+ "1a-5": [
+  {
+   "id": "1a-5-e1",
+   "level": "Warm-up",
+   "title": "Count words into a dictionary",
+   "prompt": "Count how many times each word appears in `words`, storing the counts in `counts`.",
+   "starter": "words = [\"sql\", \"python\", \"sql\", \"aws\"]\n\ncounts = {}\n# your loop here\n",
+   "tests": [
+    {
+     "name": "sql counted twice",
+     "code": "assert counts.get(\"sql\") == 2, f\"got {counts!r}\""
+    },
+    {
+     "name": "python counted once",
+     "code": "assert counts.get(\"python\") == 1, f\"got {counts!r}\""
+    },
+    {
+     "name": "aws counted once",
+     "code": "assert counts.get(\"aws\") == 1, f\"got {counts!r}\""
+    }
+   ],
+   "hint": "`counts[word] = counts.get(word, 0) + 1` handles both the first sighting and the later ones.",
+   "solution": "words = [\"sql\", \"python\", \"sql\", \"aws\"]\n\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n"
+  },
+  {
+   "id": "1a-5-e2",
+   "level": "Core",
+   "title": "Write invert(mapping)",
+   "prompt": "Write `invert(mapping)` returning a new dictionary with keys and values swapped. Assume the values are unique.",
+   "starter": "def invert(mapping):\n    pass\n",
+   "tests": [
+    {
+     "name": "simple swap",
+     "code": "assert invert({\"a\": 1, \"b\": 2}) == {1: \"a\", 2: \"b\"}, f\"got {invert({'a': 1, 'b': 2})!r}\""
+    },
+    {
+     "name": "empty stays empty",
+     "code": "assert invert({}) == {}, f\"got {invert({})!r}\""
+    },
+    {
+     "name": "string values",
+     "code": "assert invert({\"x\": \"one\"}) == {\"one\": \"x\"}"
+    }
+   ],
+   "hint": "Loop over `mapping.items()` and put them in the other way round: `out[value] = key`.",
+   "solution": "def invert(mapping):\n    out = {}\n    for key, value in mapping.items():\n        out[value] = key\n    return out\n"
+  },
+  {
+   "id": "1a-5-e3",
+   "level": "Twist",
+   "title": "Handle the missing key",
+   "prompt": "`stock(name)` raises `KeyError` for anything not in the dictionary. Make it return 0 instead.",
+   "starter": "inventory = {\"apple\": 3, \"pear\": 5}\n\ndef stock(name):\n    return inventory[name]\n",
+   "tests": [
+    {
+     "name": "a known item works",
+     "code": "assert stock(\"apple\") == 3, f\"got {stock('apple')!r}\""
+    },
+    {
+     "name": "an unknown item is 0, not an error",
+     "code": "assert stock(\"kiwi\") == 0, f\"got {stock('kiwi')!r}\""
+    }
+   ],
+   "hint": "`inventory.get(name, 0)` returns the default instead of raising.",
+   "solution": "inventory = {\"apple\": 3, \"pear\": 5}\n\ndef stock(name):\n    return inventory.get(name, 0)\n"
+  }
+ ],
+ "1a-6": [
+  {
+   "id": "1a-6-e1",
+   "level": "Warm-up",
+   "title": "Return, do not print",
+   "prompt": "Write `double(n)` that returns twice `n`. Printing it is not enough: the caller needs the value back.",
+   "starter": "def double(n):\n    print(n * 2)\n",
+   "tests": [
+    {
+     "name": "double(3) is 6",
+     "code": "assert double(3) == 6, f\"got {double(3)!r}; did you print instead of return?\""
+    },
+    {
+     "name": "double(0) is 0",
+     "code": "assert double(0) == 0"
+    }
+   ],
+   "hint": "Replace `print(n * 2)` with `return n * 2`.",
+   "solution": "def double(n):\n    return n * 2\n"
+  },
+  {
+   "id": "1a-6-e2",
+   "level": "Core",
+   "title": "Write apply_twice(f, x)",
+   "prompt": "Write `apply_twice(f, x)` returning `f(f(x))`: the function is applied twice to the value.",
+   "starter": "def apply_twice(f, x):\n    pass\n",
+   "tests": [
+    {
+     "name": "with double",
+     "code": "assert apply_twice(lambda n: n * 2, 3) == 12, f\"got {apply_twice(lambda n: n * 2, 3)}\""
+    },
+    {
+     "name": "with a string function",
+     "code": "assert apply_twice(str.upper, \"ab\") == \"AB\""
+    },
+    {
+     "name": "with add one",
+     "code": "assert apply_twice(lambda n: n + 1, 0) == 2"
+    }
+   ],
+   "hint": "Call the function with the result of calling it once: `return f(f(x))`.",
+   "solution": "def apply_twice(f, x):\n    return f(f(x))\n"
+  },
+  {
+   "id": "1a-6-e3",
+   "level": "Twist",
+   "title": "The default that is shared",
+   "prompt": "`add_item` is supposed to start a fresh list on every call, but the second call still sees the first item. Fix the default.",
+   "starter": "def add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket\n",
+   "tests": [
+    {
+     "name": "first call has one item",
+     "code": "first = add_item(\"a\")\nassert first == [\"a\"], f\"got {first!r}\""
+    },
+    {
+     "name": "second call starts fresh",
+     "code": "second = add_item(\"b\")\nassert second == [\"b\"], f\"got {second!r}; the list default is shared between calls\""
+    }
+   ],
+   "hint": "A list default is created once, when the function is defined. Use `None` as the default and create the list inside the function.",
+   "solution": "def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n"
+  }
  ]
 }
