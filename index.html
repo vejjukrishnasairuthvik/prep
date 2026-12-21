@@ -12,7 +12,7 @@
       // Optional: point the widget at a Cloudflare Worker (or any host exposing
       // POST /api/chat) to get model-synthesised answers instead of the
       // in-browser extractive ones. Leave ragApiUrl empty for zero-backend mode.
-      window.PREP_CONFIG = { ragApiUrl: 'https://prep-rag.vejjukrishnasairuthvik.workers.dev', tenant: 'prep' };
+      window.PREP_CONFIG = { ragApiUrl: 'https://prep-rag.vejjukrishnasairuthvik.workers.dev', tenant: 'prep', provider: 'gemini' };
     </script>
     <script src="engine.js" defer></script>
     <script src="rag.js" defer></script>
