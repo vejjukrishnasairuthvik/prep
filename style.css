@@ -742,3 +742,12 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 pre code { display: block; }
 .lesson-nav a { min-width: 0; overflow: hidden; }
 .lesson-nav .ln-title { max-width: 100%; }
+
+/* mobile header: keep the labels, drop the keyboard hint. An icon-less button
+   with its label hidden renders as an empty box, which is worse than a word. */
+@media (max-width: 900px) {
+  .top-actions .icon-btn .btn-label { display: inline; font-size: 12.5px; }
+  .top-actions .icon-btn kbd { display: none; }
+  .top-actions .icon-btn { padding: 0 10px; }
+  .topbar .brand { font-size: 15px; }
+}
