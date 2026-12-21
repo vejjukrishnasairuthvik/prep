@@ -672,3 +672,16 @@ footer.site {
 .gt.gt-flip::after { left: auto; right: 0; }
 .gt:hover::after, .gt:focus::after, .gt:focus-visible::after { opacity: 1; visibility: visible; transform: translateY(0); }
 .section > .prose { overflow-x: clip; }
+
+/* copy buttons on code blocks */
+pre { position: relative; }
+.copy-btn {
+  position: absolute; top: 6px; right: 6px; z-index: 5;
+  font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .02em;
+  color: #cdd8e6; background: rgba(22, 30, 42, .9); border: 1px solid rgba(120, 170, 255, .28);
+  border-radius: 6px; padding: 6px 9px; cursor: pointer;
+  opacity: 0; transition: opacity .12s ease, background .12s ease;
+}
+pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+.copy-btn.copied { color: #b8f5c8; border-color: rgba(120, 220, 150, .5); }
+@media (hover: none) { .copy-btn { opacity: .92; } }
