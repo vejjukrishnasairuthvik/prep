@@ -165,7 +165,15 @@
 
     if (exercise.prompt) {
       var prompt = el('p', 'ex-prompt');
-      prompt.textContent = exercise.prompt;
+      /* Backticks in the prompt mark code, the same convention the lessons use. */
+      exercise.prompt.split(/`([^`]+)`/).forEach(function (part, index) {
+        if (!part) return;
+        if (index % 2 === 1) {
+          prompt.appendChild(el('code', null, part));
+        } else {
+          prompt.appendChild(document.createTextNode(part));
+        }
+      });
       card.appendChild(prompt);
     }
 
