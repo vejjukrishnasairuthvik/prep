@@ -13,6 +13,7 @@
   var TIMEOUT_MS = 5000;
   var BADGE = 'Runs in browser · Python 3.14 (Pyodide)';
   var worker = null;
+  var bootPromise = null;
   var sequence = 0;
   var pending = {};
   var booted = false;
@@ -22,6 +23,17 @@
     var next = new Worker(WORKER_URL, { type: 'module' });
     next.onmessage = function (event) {
       var message = event.data || {};
+      if (message.type === 'booted' && bootPromise) {
+        booted = true;
+        bootPromise.resolve();
+        bootPromise = null;
+        return;
+      }
+      if (message.type === 'boot-failed' && bootPromise) {
+        bootPromise.reject(new Error(message.error || 'Python failed to load'));
+        bootPromise = null;
+        return;
+      }
       if (message.type !== 'result') return;
       var entry = pending[message.id];
       if (!entry) return;
@@ -47,25 +59,51 @@
       worker = null;
     }
     booted = false;
+    bootPromise = null;
+  }
+
+  /* Loading Python is not the learner's code: give it its own budget so a slow
+     first download is never reported as a timeout. */
+  function ensureBooted() {
+    if (booted && worker) return Promise.resolve();
+    if (bootPromise) return bootPromise.promise;
+    if (!worker) worker = startWorker();
+    var deferred = {};
+    deferred.promise = new Promise(function (resolve, reject) {
+      deferred.resolve = resolve;
+      deferred.reject = reject;
+    });
+    bootPromise = deferred;
+    worker.postMessage({ type: 'boot' });
+    var guard = setTimeout(function () {
+      if (!bootPromise) return;
+      bootPromise = null;
+      stopWorker();
+      deferred.reject(new Error('Python took too long to load. Check the connection and try again.'));
+    }, 90000);
+    deferred.promise.then(function () { clearTimeout(guard); }, function () { clearTimeout(guard); });
+    return deferred.promise;
   }
 
   function runOnce(payload) {
-    if (!worker) worker = startWorker();
-    var id = ++sequence;
-    return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () {
-        delete pending[id];
-        stopWorker();
-        var error = new Error('timeout');
-        error.timeout = true;
-        reject(error);
-      }, TIMEOUT_MS);
-      pending[id] = { resolve: resolve, reject: reject, timer: timer };
-      worker.postMessage({
-        type: 'run',
-        id: id,
-        code: payload.code,
-        tests: payload.tests || []
+    return ensureBooted().then(function () {
+      if (!worker) worker = startWorker();
+      var id = ++sequence;
+      return new Promise(function (resolve, reject) {
+        var timer = setTimeout(function () {
+          delete pending[id];
+          stopWorker();
+          var error = new Error('timeout');
+          error.timeout = true;
+          reject(error);
+        }, TIMEOUT_MS);
+        pending[id] = { resolve: resolve, reject: reject, timer: timer };
+        worker.postMessage({
+          type: 'run',
+          id: id,
+          code: payload.code,
+          tests: payload.tests || []
+        });
       });
     });
   }
