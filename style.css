@@ -685,3 +685,60 @@ pre { position: relative; }
 pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .copy-btn.copied { color: #b8f5c8; border-color: rgba(120, 220, 150, .5); }
 @media (hover: none) { .copy-btn { opacity: .92; } }
+
+/* ------------------------------------------------- mobile pass (390px) -----
+   40px minimum tap targets, no clipped controls, and nothing that forces a
+   horizontal scrollbar. Appended last so it wins over the earlier rules. */
+@media (max-width: 900px) {
+  .topbar { gap: 8px; padding: 0 12px; height: auto; min-height: 56px; }
+  .menu-btn { width: 40px; height: 40px; display: inline-flex; }
+  .icon-btn { height: 40px; min-width: 40px; padding: 0 12px; justify-content: center; }
+  .brand, .topbar .brand a { min-height: 40px; display: inline-flex; align-items: center; }
+  .top-actions { gap: 6px; }
+
+  .nav-book-title { min-height: 44px; }
+  .nav-modules a { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+  .nav-modules .mid { font-size: 11px; }
+
+  .btn, .reveal, .hint-btn, .drill-tools .btn { min-height: 40px; }
+  .copy-btn { min-height: 32px; padding: 6px 10px; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+  footer.site a { display: inline-flex; align-items: center; min-height: 40px; }
+
+  .drill-head { flex-wrap: wrap; gap: 6px 10px; }
+  .drill-head .check { min-height: 40px; display: inline-flex; align-items: center; }
+  label.check { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
+  input[type="checkbox"] { width: 20px; height: 20px; }
+
+  .prose { font-size: 16px; line-height: 1.62; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .limit-table { min-width: 560px; }
+}
+
+/* prev / next lesson buttons */
+.lesson-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin: 30px 0 8px; padding-top: 20px; border-top: 1px solid var(--line, #1e2732);
+}
+.lesson-nav a {
+  display: flex; flex-direction: column; gap: 3px; justify-content: center;
+  padding: 12px 14px; border: 1px solid var(--border, #24303e); border-radius: 10px;
+  background: var(--panel, #141b24); text-decoration: none; min-width: 0;
+}
+.lesson-nav a:hover { border-color: var(--border-strong, #33465c); text-decoration: none; }
+.lesson-nav .ln-dir { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint, #7d8b9a); }
+.lesson-nav .ln-title { font-size: 14px; color: var(--text, #e8eef5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-nav .ln-next { text-align: right; align-items: flex-end; }
+
+@media (max-width: 900px) {
+  .lesson-nav { grid-template-columns: 1fr; gap: 10px; }
+  .lesson-nav a { min-height: 56px; }
+  .lesson-nav .ln-next { text-align: left; align-items: flex-start; }
+  .copy-btn { min-height: 40px; padding: 8px 11px; }
+}
+
+/* keep long code lines inside their own scroll box, never the page */
+pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { display: block; }
+.lesson-nav a { min-width: 0; overflow: hidden; }
+.lesson-nav .ln-title { max-width: 100%; }
