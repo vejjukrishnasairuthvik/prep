@@ -1093,6 +1093,13 @@
     });
   }
 
+  function prettyProvider(id) {
+    if (!id) return '';
+    if (id === 'workers-ai' || id === 'workers_ai' || id === 'workersai') return 'Workers AI';
+    var text = String(id).replace(/[-_]+/g, ' ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
   function initRag() {
     if (!window.PrepRAG || !window.SiteRagWidget) return;
     var debugBtn = document.getElementById('debug-btn');
@@ -1162,9 +1169,43 @@
           });
         };
       }
+      // The badge says where the answer came from. Until the widget exists the
+      // setter is a no-op, so the response hook can be installed before mount.
+      var setBadge = function () {};
+      var priorOnResponse = shared.onResponse;
+      shared.onResponse = function (result) {
+        if (priorOnResponse) priorOnResponse(result);
+        var payload = result && result.payload;
+        var provider = payload && payload.provider;
+        if (provider) setBadge(prettyProvider(provider), false);
+        else setBadge('Local quotes mode', true);
+      };
       var instance = window.SiteRagWidget.mount(shared);
       if (instance && instance.host) {
         instance.host.classList.add('prep-rag-host');
+        var chatRoot = instance.host.shadowRoot || instance.host;
+        var badgeStyle = document.createElement('style');
+        badgeStyle.textContent =
+          '.mode-badge{display:inline-flex;align-items:center;margin-top:7px;padding:2px 8px;border-radius:999px;' +
+          'border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;' +
+          'font:600 11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;white-space:nowrap}' +
+          '.mode-badge[data-mode="local"]{border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.22)}';
+        chatRoot.appendChild(badgeStyle);
+        var badgeEl = document.createElement('span');
+        badgeEl.className = 'mode-badge';
+        badgeEl.setAttribute('role', 'status');
+        setBadge = function (name, isLocal) {
+          badgeEl.textContent = name;
+          badgeEl.setAttribute('data-mode', isLocal ? 'local' : 'worker');
+          badgeEl.title = isLocal
+            ? 'Answered in this browser from the workbooks. No model was called.'
+            : 'Answered by ' + name + ' through the prep-rag worker.';
+        };
+        var chatHead = chatRoot.querySelector('.head');
+        if (chatHead) {
+          (chatHead.querySelector('.head-text') || chatHead).appendChild(badgeEl);
+        }
+        setBadge(remote ? prettyProvider(hostConfig.provider || 'gemini') : 'Local quotes mode', !remote);
         if (remote) {
           // Beginner / Interview switch. It only changes the instruction the
           // worker sends; the retrieval and the refusal gate are identical.
