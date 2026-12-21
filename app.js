@@ -528,6 +528,7 @@
 
     main.innerHTML = html;
     annotateTerms(main);
+    renderImports(main);
     paintProgress();
     if (anchor) {
       var target = document.getElementById(anchor);
@@ -595,6 +596,69 @@
     html += '<footer class="site">Sources were fetched and checked when this page was built (' + esc(data.verified_on) + '). ' +
       'Where a value is quota-dependent the row says so instead of quoting a number.' + SOURCES_LINK + '</footer>';
     main.innerHTML = html;
+  }
+
+  /* ------------------------------------------------- module import summary
+     A module that uses imports gets a collapsible box at the top saying which
+     ones and what each is for. Read from the code actually on the page, so it
+     can never drift from the snippets. */
+  var importsPromise = null;
+  function loadImports() {
+    if (!importsPromise) {
+      importsPromise = getJson('imports.json').catch(function () { return {}; });
+    }
+    return importsPromise;
+  }
+
+  function moduleImports(root) {
+    var found = [];
+    var seen = {};
+    var blocks = root.querySelectorAll('.section pre code, .drill pre code');
+    var pattern = /^\s*(?:from\s+([A-Za-z_][\w.]*)\s+import|import\s+([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)*))/gm;
+    for (var i = 0; i < blocks.length; i++) {
+      var text = blocks[i].textContent || '';
+      var match;
+      while ((match = pattern.exec(text))) {
+        var names = match[1] ? [match[1]] : match[2].split(',');
+        for (var j = 0; j < names.length; j++) {
+          var name = names[j].trim().split('.')[0];
+          if (!name || seen[name]) continue;
+          seen[name] = true;
+          found.push(name);
+        }
+      }
+    }
+    return found.sort();
+  }
+
+  function renderImports(main) {
+    var names = moduleImports(main);
+    if (!names.length) return;
+    loadImports().then(function (map) {
+      var head = main.querySelector('.page-head');
+      if (!head || main.querySelector('.imports-box')) return;
+      var box = document.createElement('details');
+      box.className = 'imports-box';
+      var summary = document.createElement('summary');
+      summary.textContent = names.length === 1 ? 'The one import in this module' : 'Imports used in this module (' + names.length + ')';
+      box.appendChild(summary);
+      var list = document.createElement('ul');
+      names.forEach(function (name) {
+        var li = document.createElement('li');
+        var code = document.createElement('code');
+        code.textContent = name;
+        li.appendChild(code);
+        var note = map[name];
+        if (note) {
+          var span = document.createElement('span');
+          span.textContent = ' ' + note;
+          li.appendChild(span);
+        }
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      head.parentNode.insertBefore(box, head.nextSibling);
+    });
   }
 
   /* ------------------------------------------------------- copy code blocks
