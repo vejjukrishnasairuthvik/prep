@@ -151,6 +151,7 @@
   function buildCard(exercise) {
     var card = el('article', 'exercise');
     card.setAttribute('data-ex', exercise.id);
+    card.id = exercise.id;
 
     var head = el('div', 'ex-head');
     head.appendChild(el('span', 'ex-level', exercise.level));
