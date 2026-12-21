@@ -3,19 +3,199 @@
  "intro": "The jargon that turns up in these workbooks and in interviews, each in one or two sentences. Every definition is written for this site.",
  "terms": [
   {
-   "term": "SARGable",
-   "area": "sql",
-   "definition": "A search condition is SARGable when the database can use an index to answer it. Wrapping the column in a function, as in WHERE upper(name) = 'ASHA', usually makes it non-SARGable, so the engine reads every row instead."
+   "term": "ARN",
+   "area": "aws",
+   "definition": "Amazon Resource Name: the string that names one AWS resource, for example arn:aws:s3:::my-bucket/reports/*. Policies and logs refer to resources by ARN."
   },
   {
-   "term": "MVCC",
-   "area": "sql",
-   "definition": "Multiversion concurrency control. Rather than locking rows against readers, the database keeps several versions of a row and shows each transaction the version that was current when it started, so readers never block writers."
+   "term": "claim check",
+   "area": "aws",
+   "definition": "A pattern where a message carries a reference to a large payload stored elsewhere, such as an S3 key, instead of the payload itself, which keeps the message small."
   },
   {
-   "term": "WAL",
-   "area": "sql",
-   "definition": "Write-ahead log. Every change is written to a log and flushed before the data pages are updated, so after a crash the database can replay the log and arrive at the committed state."
+   "term": "cold start",
+   "area": "aws",
+   "definition": "The first invocation of a function in a fresh execution context. It includes starting the runtime and running your module-level code, so it is slower than a warm call."
+  },
+  {
+   "term": "dead-letter queue",
+   "area": "aws",
+   "definition": "A queue that receives messages a consumer failed to process after the configured number of attempts, so they can be inspected instead of retried forever."
+  },
+  {
+   "term": "ENI",
+   "area": "aws",
+   "definition": "Elastic Network Interface: the virtual network card a resource gets inside a VPC. A Lambda placed in a VPC gets one, which is part of why those functions have extra cold-start work."
+  },
+  {
+   "term": "eventual consistency",
+   "area": "aws",
+   "definition": "A guarantee that a write will be visible everywhere after some delay, rather than immediately. S3 and DynamoDB behave this way by default."
+  },
+  {
+   "term": "execution context",
+   "area": "aws",
+   "definition": "The sandbox a Lambda runs in: the runtime, your loaded code and its /tmp space. A warm invocation reuses it; a cold start builds a new one."
+  },
+  {
+   "term": "fan-out",
+   "area": "aws",
+   "definition": "One message delivered to many subscribers, as with an SNS topic that fans a single publish out to several queues."
+  },
+  {
+   "term": "IAM role",
+   "area": "aws",
+   "definition": "A set of permissions that a service or user can assume temporarily, instead of holding long-lived keys."
+  },
+  {
+   "term": "latency",
+   "area": "aws",
+   "definition": "The time one request takes, end to end. It is what a user feels, and it is not the same as throughput."
+  },
+  {
+   "term": "NAT",
+   "area": "aws",
+   "definition": "Network address translation. A NAT gateway lets resources in a private subnet make outbound connections to the internet while refusing inbound ones."
+  },
+  {
+   "term": "partition key",
+   "area": "aws",
+   "definition": "In DynamoDB, the key that decides which partition stores an item. Asking by partition key is fast; anything else becomes a scan."
+  },
+  {
+   "term": "throughput",
+   "area": "aws",
+   "definition": "How many requests or bytes a system handles per second. Raising it usually means adding capacity, not making one request faster."
+  },
+  {
+   "term": "visibility timeout",
+   "area": "aws",
+   "definition": "In SQS, the period during which a received message is hidden from other consumers. If the consumer does not delete it in time, it becomes visible again and can be processed twice."
+  },
+  {
+   "term": "backpressure",
+   "area": "general",
+   "definition": "What happens when work arrives faster than it can be processed. A queue absorbs the difference until the queue itself becomes the limit."
+  },
+  {
+   "term": "idempotent",
+   "area": "general",
+   "definition": "An operation that gives the same result whether you run it once or five times. Deleting a row by id is idempotent; appending to a list is not. Queues deliver at least once, so handlers should be idempotent."
+  },
+  {
+   "term": "p99",
+   "area": "general",
+   "definition": "The 99th percentile latency: the value that 99 percent of requests finish under. A p99 of 300 ms means one request in a hundred is slower than 300 ms."
+  },
+  {
+   "term": "TTL",
+   "area": "general",
+   "definition": "Time to live: how long something stays valid. A cache entry, a DNS record, a DynamoDB item that deletes itself after a timestamp, or a presigned URL."
+  },
+  {
+   "term": "amortised O(1)",
+   "area": "python",
+   "definition": "A cost averaged across many operations. Appending to a Python list is amortised constant time: most appends are cheap and the occasional resize is paid for by the cheap ones before it."
+  },
+  {
+   "term": "closure",
+   "area": "python",
+   "definition": "A function that keeps the variables from the scope it was defined in, even after that scope has returned."
+  },
+  {
+   "term": "decorator",
+   "area": "python",
+   "definition": "A function that takes a function and returns a replacement for it, applied with @name above the def. It wraps behaviour around the original call."
+  },
+  {
+   "term": "dictionary",
+   "area": "python",
+   "definition": "A mapping from keys to values, looked up by key rather than position. Lookup is fast because the key is hashed, so keys must be hashable."
+  },
+  {
+   "term": "exception",
+   "area": "python",
+   "definition": "An error raised at run time that unwinds the stack until a matching except catches it. An uncaught one prints a traceback and stops the program."
+  },
+  {
+   "term": "f-string",
+   "area": "python",
+   "definition": "A string literal prefixed with f whose braces are evaluated at run time, so f\"{name} is {age}\" inserts the values. Introduced in Python 3.6."
+  },
+  {
+   "term": "generator",
+   "area": "python",
+   "definition": "A function containing yield. Calling it returns an iterator that produces one value per resume, so a million items cost one item of memory."
+  },
+  {
+   "term": "GIL",
+   "area": "python",
+   "definition": "Global Interpreter Lock. CPython runs only one thread at a time inside the interpreter, so threads help with waiting such as network calls, and do not help with CPU-heavy work; processes do."
+  },
+  {
+   "term": "hash table",
+   "area": "python",
+   "definition": "A structure that maps a key to a slot using a hash of the key, so a lookup takes roughly constant time. Python dicts and sets are hash tables."
+  },
+  {
+   "term": "iterator",
+   "area": "python",
+   "definition": "An object with __next__ that hands back one item at a time and raises StopIteration when exhausted. Every for loop runs on one."
+  },
+  {
+   "term": "list",
+   "area": "python",
+   "definition": "An ordered, mutable sequence of values addressed by position from 0. Append is cheap; inserting or removing at the front shifts everything after it."
+  },
+  {
+   "term": "list comprehension",
+   "area": "python",
+   "definition": "A one-line expression that builds a list from an iterable: [f(x) for x in xs if p(x)]. It is a loop whose result is the list."
+  },
+  {
+   "term": "mutable",
+   "area": "python",
+   "definition": "Able to change in place. Lists, dictionaries and sets are mutable; strings, tuples and numbers are not, so \"changing\" one builds a new object."
+  },
+  {
+   "term": "recursion",
+   "area": "python",
+   "definition": "A function that calls itself on a smaller input, with a base case that stops it. Python limits the depth, so deep recursion raises RecursionError."
+  },
+  {
+   "term": "set",
+   "area": "python",
+   "definition": "An unordered collection of unique hashable values. Its job is membership testing and de-duplication, not ordering."
+  },
+  {
+   "term": "slice",
+   "area": "python",
+   "definition": "The xs[start:stop:step] syntax that copies part of a sequence. It returns a new object, so a slice never changes the original."
+  },
+  {
+   "term": "time complexity",
+   "area": "python",
+   "definition": "How an algorithm's work grows with input size, written as Big O: O(1) constant, O(n) linear, O(n log n), O(n squared). It describes growth, not seconds."
+  },
+  {
+   "term": "tuple",
+   "area": "python",
+   "definition": "An ordered, immutable sequence. Because it cannot change, it can be a dictionary key or a set member, which a list cannot."
+  },
+  {
+   "term": "type hint",
+   "area": "python",
+   "definition": "An annotation such as def f(x: int) -> str. Python does not enforce it at run time; tools and readers use it."
+  },
+  {
+   "term": "variable",
+   "area": "python",
+   "definition": "A name bound to a value. The name is not a box holding the value; it points at an object, which is why two names can point at the same list."
+  },
+  {
+   "term": "virtual environment",
+   "area": "python",
+   "definition": "A per-project directory holding its own interpreter link and installed packages, so one project's dependencies cannot break another's."
   },
   {
    "term": "heap tuple",
@@ -28,89 +208,49 @@
    "definition": "A separate structure, usually a B-tree, that lets the database find rows without reading every one. It speeds up reads and slows down writes."
   },
   {
-   "term": "idempotent",
-   "area": "general",
-   "definition": "An operation that gives the same result whether you run it once or five times. Deleting a row by id is idempotent; appending to a list is not. Queues deliver at least once, so handlers should be idempotent."
+   "term": "index (database)",
+   "area": "sql",
+   "definition": "A separate sorted structure the database keeps beside a table so it can find rows without reading every one. It speeds reads and slows writes."
   },
   {
-   "term": "ARN",
-   "area": "aws",
-   "definition": "Amazon Resource Name: the string that names one AWS resource, for example arn:aws:s3:::my-bucket/reports/*. Policies and logs refer to resources by ARN."
+   "term": "join",
+   "area": "sql",
+   "definition": "Combining rows from two tables on a matching condition. An inner join keeps matches only; a left join keeps every row from the left table."
   },
   {
-   "term": "ENI",
-   "area": "aws",
-   "definition": "Elastic Network Interface: the virtual network card a resource gets inside a VPC. A Lambda placed in a VPC gets one, which is part of why those functions have extra cold-start work."
+   "term": "MVCC",
+   "area": "sql",
+   "definition": "Multiversion concurrency control. Rather than locking rows against readers, the database keeps several versions of a row and shows each transaction the version that was current when it started, so readers never block writers."
   },
   {
-   "term": "NAT",
-   "area": "aws",
-   "definition": "Network address translation. A NAT gateway lets resources in a private subnet make outbound connections to the internet while refusing inbound ones."
+   "term": "N+1 query",
+   "area": "sql",
+   "definition": "Fetching a list with one query, then running one more query per row. It is the most common performance bug in application code."
   },
   {
-   "term": "TTL",
-   "area": "general",
-   "definition": "Time to live: how long something stays valid. A cache entry, a DNS record, a DynamoDB item that deletes itself after a timestamp, or a presigned URL."
+   "term": "normalisation",
+   "area": "sql",
+   "definition": "Organising tables so each fact is stored once, which removes the chance of the same fact disagreeing with itself."
   },
   {
-   "term": "p99",
-   "area": "general",
-   "definition": "The 99th percentile latency: the value that 99 percent of requests finish under. A p99 of 300 ms means one request in a hundred is slower than 300 ms."
+   "term": "primary key",
+   "area": "sql",
+   "definition": "The column or columns that uniquely identify a row. The database enforces uniqueness and refuses NULLs in it."
   },
   {
-   "term": "GIL",
-   "area": "python",
-   "definition": "Global Interpreter Lock. CPython runs only one thread at a time inside the interpreter, so threads help with waiting such as network calls, and do not help with CPU-heavy work; processes do."
+   "term": "SARGable",
+   "area": "sql",
+   "definition": "A search condition is SARGable when the database can use an index to answer it. Wrapping the column in a function, as in WHERE upper(name) = 'ASHA', usually makes it non-SARGable, so the engine reads every row instead."
   },
   {
-   "term": "amortised O(1)",
-   "area": "python",
-   "definition": "A cost averaged across many operations. Appending to a Python list is amortised constant time: most appends are cheap and the occasional resize is paid for by the cheap ones before it."
+   "term": "transaction",
+   "area": "sql",
+   "definition": "A group of statements that either all take effect or none do. COMMIT makes them permanent; ROLLBACK undoes them."
   },
   {
-   "term": "hash table",
-   "area": "python",
-   "definition": "A structure that maps a key to a slot using a hash of the key, so a lookup takes roughly constant time. Python dicts and sets are hash tables."
-  },
-  {
-   "term": "claim check",
-   "area": "aws",
-   "definition": "A pattern where a message carries a reference to a large payload stored elsewhere, such as an S3 key, instead of the payload itself, which keeps the message small."
-  },
-  {
-   "term": "dead-letter queue",
-   "area": "aws",
-   "definition": "A queue that receives messages a consumer failed to process after the configured number of attempts, so they can be inspected instead of retried forever."
-  },
-  {
-   "term": "execution context",
-   "area": "aws",
-   "definition": "The sandbox a Lambda runs in: the runtime, your loaded code and its /tmp space. A warm invocation reuses it; a cold start builds a new one."
-  },
-  {
-   "term": "cold start",
-   "area": "aws",
-   "definition": "The first invocation of a function in a fresh execution context. It includes starting the runtime and running your module-level code, so it is slower than a warm call."
-  },
-  {
-   "term": "visibility timeout",
-   "area": "aws",
-   "definition": "In SQS, the period during which a received message is hidden from other consumers. If the consumer does not delete it in time, it becomes visible again and can be processed twice."
-  },
-  {
-   "term": "partition key",
-   "area": "aws",
-   "definition": "In DynamoDB, the key that decides which partition stores an item. Asking by partition key is fast; anything else becomes a scan."
-  },
-  {
-   "term": "fan-out",
-   "area": "aws",
-   "definition": "One message delivered to many subscribers, as with an SNS topic that fans a single publish out to several queues."
-  },
-  {
-   "term": "backpressure",
-   "area": "general",
-   "definition": "What happens when work arrives faster than it can be processed. A queue absorbs the difference until the queue itself becomes the limit."
+   "term": "WAL",
+   "area": "sql",
+   "definition": "Write-ahead log. Every change is written to a log and flushed before the data pages are updated, so after a crash the database can replay the log and arrive at the committed state."
   }
  ]
 }
