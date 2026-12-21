@@ -790,3 +790,70 @@ pre code { display: block; }
 .schema-cols code { font-size: 12px; background: var(--panel-2, #1b2431); color: var(--text, #e8eef5); padding: 2px 7px; border-radius: 5px; }
 .schema-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted, #93a2b3); }
 @media (max-width: 900px) { .schema-box > summary { min-height: 44px; } }
+
+/* ---------------------------------------------------- interactive exercises */
+.exercises { margin-top: 26px; }
+.ex-note { margin: 0 0 14px; font-size: 13px; color: var(--muted, #93a2b3); }
+.exercise {
+  border: 1px solid var(--border, #24303e); border-radius: 12px; background: var(--panel, #141b24);
+  padding: 14px; margin: 0 0 16px;
+}
+.ex-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.ex-level {
+  font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--accent, #4cc2ff); border: 1px solid rgba(76, 194, 255, .35); border-radius: 999px; padding: 4px 8px;
+}
+.ex-title { margin: 0; font-size: 14.5px; }
+.ex-state { margin-left: auto; font: 600 11px/1 ui-monospace, monospace; color: var(--muted, #93a2b3); }
+.ex-state.is-passed { color: #35d07f; }
+.ex-prompt { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: var(--text, #e8eef5); }
+.editor {
+  display: flex; border: 1px solid var(--border, #24303e); border-radius: 9px; overflow: hidden;
+  background: #0d131b; max-width: 100%;
+}
+.gutter {
+  flex: none; padding: 10px 8px 10px 10px; text-align: right; white-space: pre;
+  font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: #4a5a6b;
+  background: #0a0f16; user-select: none; overflow: hidden; max-height: 340px;
+}
+.code-area {
+  flex: 1; min-width: 0; border: 0; outline: none; resize: vertical; padding: 10px 12px;
+  background: transparent; color: #e6edf6; font: 15px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  min-height: 120px; max-height: 340px; white-space: pre; overflow: auto; tab-size: 4;
+}
+.code-area:focus { box-shadow: inset 0 0 0 1px rgba(76, 194, 255, .45); }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.ex-btn {
+  font: 600 12.5px/1 ui-sans-serif, system-ui, sans-serif; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid var(--border, #24303e); background: var(--panel-2, #1b2431); color: var(--text, #e8eef5);
+  cursor: pointer; min-height: 36px;
+}
+.ex-btn:hover { border-color: var(--border-strong, #33465c); }
+.ex-btn:disabled { opacity: .55; cursor: default; }
+.ex-btn-primary { background: var(--accent, #4cc2ff); border-color: var(--accent, #4cc2ff); color: #04121b; }
+.ex-btn-ghost { background: transparent; }
+.py-badge {
+  margin-left: auto; font: 500 11px/1 ui-monospace, monospace; color: var(--faint, #7d8b9a);
+  border: 1px dashed var(--border, #24303e); border-radius: 999px; padding: 5px 9px;
+}
+.ex-hint { margin: 10px 0 0; font-size: 13px; color: var(--accent, #4cc2ff); background: rgba(76, 194, 255, .08); border-radius: 8px; padding: 9px 11px; }
+.ex-output { margin-top: 10px; }
+.ex-status { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; }
+.ex-status.is-ok { color: #35d07f; }
+.ex-status.is-fail { color: #ff8080; }
+.ex-status.is-busy { color: var(--accent, #4cc2ff); }
+.ex-stdout, .ex-trace {
+  margin: 0 0 8px; padding: 9px 11px; border-radius: 8px; background: #0a0f16; color: #cfe0f0;
+  font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-x: auto;
+}
+.ex-tests { list-style: none; margin: 0; padding: 0; }
+.ex-tests li { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; padding: 4px 0; flex-wrap: wrap; }
+.ex-tests .test-mark { font-weight: 700; }
+.ex-tests li.pass .test-mark { color: #35d07f; }
+.ex-tests li.fail .test-mark { color: #ff8080; }
+.ex-tests .test-msg { color: #ffb4b4; font-family: var(--mono, monospace); font-size: 12px; }
+@media (max-width: 900px) {
+  .ex-actions .ex-btn { min-height: 40px; }
+  .py-badge { margin-left: 0; }
+  .code-area, .gutter { max-height: 300px; }
+}
