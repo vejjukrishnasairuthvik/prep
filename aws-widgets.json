@@ -1,0 +1,428 @@
+{
+ "1c-1": [
+  {
+   "id": "1c-1-w1",
+   "type": "iam",
+   "level": "Warm-up",
+   "title": "Identity policy only",
+   "prompt": "A Lambda execution role has an identity policy that allows `s3:GetObject` on one bucket. There is no bucket policy, no permissions boundary and no SCP. Can the function read the object?",
+   "facts": [
+    "Identity policy: Allow s3:GetObject on arn:aws:s3:::reports/*",
+    "Resource policy: none",
+    "Permissions boundary: none",
+    "SCP: none"
+   ],
+   "policy": {
+    "identity": "allow",
+    "resource": "none",
+    "boundary": "none",
+    "scp": "none"
+   },
+   "hint": "With nothing denying and one policy allowing, the same-account rule is a union."
+  },
+  {
+   "id": "1c-1-w2",
+   "type": "iam",
+   "level": "Core",
+   "title": "The boundary narrows it",
+   "prompt": "The role's identity policy allows `dynamodb:PutItem`, but a permissions boundary is attached that does not include that action. Does the write succeed?",
+   "facts": [
+    "Identity policy: Allow dynamodb:PutItem",
+    "Resource policy: none",
+    "Permissions boundary: does not allow dynamodb:PutItem",
+    "SCP: none"
+   ],
+   "policy": {
+    "identity": "allow",
+    "resource": "none",
+    "boundary": "allow-required",
+    "scp": "none"
+   },
+   "hint": "A boundary is an intersection, not a grant."
+  },
+  {
+   "id": "1c-1-w3",
+   "type": "iam",
+   "level": "Twist",
+   "title": "Two allows and one deny",
+   "prompt": "The identity policy allows `s3:PutObject` and the bucket policy allows it too, but the bucket policy also carries an explicit Deny for this role. What is the result?",
+   "facts": [
+    "Identity policy: Allow s3:PutObject",
+    "Resource policy: Allow s3:PutObject, plus an explicit Deny for this role",
+    "Permissions boundary: none",
+    "SCP: none"
+   ],
+   "policy": {
+    "identity": "allow",
+    "resource": "deny",
+    "boundary": "none",
+    "scp": "none"
+   },
+   "hint": "An explicit deny anywhere wins over any number of allows."
+  }
+ ],
+ "1c-2": [
+  {
+   "id": "1c-2-w1",
+   "type": "mcq",
+   "level": "Warm-up",
+   "title": "How long a presigned URL can live",
+   "prompt": "You generate a presigned URL with an IAM user's access key. What is the longest lifetime you can give it?",
+   "options": [
+    {
+     "text": "7 days",
+     "correct": true,
+     "why": "SigV4 presigned URLs are capped at 604800 seconds, and a URL signed with temporary role credentials dies with the session, which is shorter."
+    },
+    {
+     "text": "30 days",
+     "correct": false,
+     "why": "30 days is the maximum for a presigned cookie, not a presigned URL."
+    },
+    {
+     "text": "12 hours",
+     "correct": false,
+     "why": "12 hours is the cap when the URL is generated from the console, not from an IAM user key."
+    }
+   ],
+   "hint": "Check the AWS limits page on this site: it lists this row."
+  },
+  {
+   "id": "1c-2-w2",
+   "type": "mcq",
+   "level": "Core",
+   "title": "What consistency S3 gives you now",
+   "prompt": "You PUT a new object and immediately GET it. What does S3 do today?",
+   "options": [
+    {
+     "text": "Returns the new object: reads after writes are strongly consistent for new objects, overwrites and deletes",
+     "correct": true,
+     "why": "The old eventual-consistency workarounds (write to a temporary key, sleep before listing) are no longer needed."
+    },
+    {
+     "text": "May return 404 for a while until the object propagates",
+     "correct": false,
+     "why": "That was true before December 2020. It is not the behaviour now."
+    },
+    {
+     "text": "Returns the old version until the next listing refresh",
+     "correct": false,
+     "why": "Overwrites are strongly consistent too."
+    }
+   ],
+   "hint": null
+  },
+  {
+   "id": "1c-2-w3",
+   "type": "mcq",
+   "level": "Twist",
+   "title": "403 or 404 for a missing key",
+   "prompt": "A caller without `s3:ListBucket` asks for a key that does not exist. What does S3 return?",
+   "options": [
+    {
+     "text": "403 Access Denied",
+     "correct": true,
+     "why": "Without ListBucket, S3 cannot tell the caller whether the key is missing, so it returns 403 rather than leaking the answer. With ListBucket you get 404."
+    },
+    {
+     "text": "404 Not Found",
+     "correct": false,
+     "why": "404 needs s3:ListBucket, otherwise the caller could probe for key names."
+    },
+    {
+     "text": "400 Bad Request",
+     "correct": false,
+     "why": "A missing key is not a malformed request."
+    }
+   ],
+   "hint": null
+  }
+ ],
+ "1c-3": [
+  {
+   "id": "1c-3-w1",
+   "type": "calc",
+   "level": "Warm-up",
+   "title": "Concurrency from request rate",
+   "prompt": "A function takes 0.3 seconds per invocation and receives 200 requests per second. How many concurrent executions do you need?",
+   "given": [
+    "Duration: 0.3 s",
+    "Request rate: 200 requests/second"
+   ],
+   "answer": 60,
+   "unit": "executions",
+   "working": [
+    "Concurrency = request rate x duration.",
+    "200 x 0.3 = 60.",
+    "Round up in real life, and add headroom for spikes: reserved concurrency is what protects the rest of the account."
+   ],
+   "placeholder": "e.g. 60"
+  },
+  {
+   "id": "1c-3-w2",
+   "type": "calc",
+   "level": "Core",
+   "title": "GB-seconds",
+   "prompt": "1,000,000 invocations, 0.2 seconds each, 512 MB of memory. How many GB-seconds is that?",
+   "given": [
+    "Invocations: 1,000,000",
+    "Duration: 0.2 s",
+    "Memory: 512 MB = 0.5 GB"
+   ],
+   "answer": 100000,
+   "unit": "GB-seconds",
+   "working": [
+    "GB-seconds = invocations x duration x memory in GB.",
+    "512 MB is 0.5 GB.",
+    "1,000,000 x 0.2 x 0.5 = 100,000 GB-seconds.",
+    "At $0.0000166667 per GB-second that is about $1.67 before the free tier."
+   ],
+   "placeholder": "e.g. 100000"
+  },
+  {
+   "id": "1c-3-w3",
+   "type": "mcq",
+   "level": "Twist",
+   "title": "What a warm start skips",
+   "prompt": "A request hits an execution environment that has already served a request. Which phases run?",
+   "options": [
+    {
+     "text": "Invoke only",
+     "correct": true,
+     "why": "Init already happened: the runtime is up, the module code ran and SDK clients exist. Only the handler runs."
+    },
+    {
+     "text": "Init and Invoke",
+     "correct": false,
+     "why": "That is a cold start. Init runs once per execution environment, not per request."
+    },
+    {
+     "text": "Download, Init and Invoke",
+     "correct": false,
+     "why": "The code download happens once when the environment is created."
+    }
+   ],
+   "hint": null
+  }
+ ],
+ "1c-4": [
+  {
+   "id": "1c-4-w1",
+   "type": "calc",
+   "level": "Warm-up",
+   "title": "Write capacity units",
+   "prompt": "You need 500 writes per second, and each item is 3 KB. How many write capacity units does that need?",
+   "given": [
+    "Writes: 500 per second",
+    "Item size: 3 KB",
+    "1 WCU = one 1 KB write per second, rounded up per item"
+   ],
+   "answer": 1500,
+   "unit": "WCU",
+   "working": [
+    "Each 3 KB item costs 3 WCU, because the unit is 1 KB and it rounds up.",
+    "500 x 3 = 1,500 WCU."
+   ],
+   "placeholder": "e.g. 1500"
+  },
+  {
+   "id": "1c-4-w2",
+   "type": "calc",
+   "level": "Core",
+   "title": "Read capacity units, eventually consistent",
+   "prompt": "You need 200 eventually-consistent reads per second, and each item is 8 KB. How many read capacity units does that need?",
+   "given": [
+    "Reads: 200 per second, eventually consistent",
+    "Item size: 8 KB",
+    "1 RCU = one 4 KB strongly-consistent read per second"
+   ],
+   "answer": 200,
+   "unit": "RCU",
+   "working": [
+    "An 8 KB item costs 2 RCU strongly consistent, because 8 / 4 rounds up.",
+    "An eventually-consistent read costs half that: 1 RCU per item.",
+    "200 x 1 = 200 RCU."
+   ],
+   "placeholder": "e.g. 200"
+  },
+  {
+   "id": "1c-4-w3",
+   "type": "mcq",
+   "level": "Twist",
+   "title": "The hot partition",
+   "prompt": "A table is partitioned by `date` and every write today lands on the same partition key. Throughput is throttled even though the table's capacity is far from used. Why?",
+   "options": [
+    {
+     "text": "A single partition has its own capacity ceiling, so one hot key throttles regardless of the table total",
+     "correct": true,
+     "why": "DynamoDB splits capacity across partitions by key. One key means one partition, and that partition has a limit."
+    },
+    {
+     "text": "The table needs a global secondary index",
+     "correct": false,
+     "why": "An index does not spread writes on the base table's hot key."
+    },
+    {
+     "text": "Eventually consistent reads would fix it",
+     "correct": false,
+     "why": "Consistency is a read concern; this is a write throttle on one key."
+    }
+   ],
+   "hint": null
+  }
+ ],
+ "1c-5": [
+  {
+   "id": "1c-5-w1",
+   "type": "mcq",
+   "level": "Warm-up",
+   "title": "At-least-once delivery",
+   "prompt": "SQS delivers a message at least once. What must the consumer do?",
+   "options": [
+    {
+     "text": "Be idempotent on the message or a business key",
+     "correct": true,
+     "why": "Duplicates are normal: a delete that happened but whose acknowledgement was lost causes redelivery."
+    },
+    {
+     "text": "Rely on exactly-once delivery",
+     "correct": false,
+     "why": "Standard queues do not offer it. FIFO queues offer deduplication within a window, not exactly-once processing."
+    },
+    {
+     "text": "Increase the visibility timeout to infinity",
+     "correct": false,
+     "why": "That hides duplicates until the message reappears, and stalls the queue."
+    }
+   ],
+   "hint": null
+  },
+  {
+   "id": "1c-5-w2",
+   "type": "mcq",
+   "level": "Core",
+   "title": "Fan-out",
+   "prompt": "One event must reach three independent consumers, each with its own retry and dead-letter behaviour. Which shape fits?",
+   "options": [
+    {
+     "text": "SNS topic fanning out to three SQS queues",
+     "correct": true,
+     "why": "Each queue buffers for its own consumer, with its own retries and DLQ. One slow consumer cannot hold up the others."
+    },
+    {
+     "text": "Three subscriptions on one SQS queue",
+     "correct": false,
+     "why": "A queue is point-to-point: one message is consumed by one consumer, not broadcast."
+    },
+    {
+     "text": "Three Lambda functions polling the same queue",
+     "correct": false,
+     "why": "Competing consumers split the messages; they do not each get a copy."
+    }
+   ],
+   "hint": null
+  },
+  {
+   "id": "1c-5-w3",
+   "type": "mcq",
+   "level": "Twist",
+   "title": "Scheduling and routing rules",
+   "prompt": "You need a nightly scheduled job plus content-based routing of events to different targets. Which service is the natural fit?",
+   "options": [
+    {
+     "text": "EventBridge",
+     "correct": true,
+     "why": "EventBridge has schedules and rules that match on event content, with multiple targets per rule."
+    },
+    {
+     "text": "SQS",
+     "correct": false,
+     "why": "SQS buffers messages; it has no schedule and no content routing."
+    },
+    {
+     "text": "SNS",
+     "correct": false,
+     "why": "SNS can fan out, but its filtering is narrower and it has no scheduler of its own."
+    }
+   ],
+   "hint": null
+  }
+ ],
+ "1c-6": [
+  {
+   "id": "1c-6-w1",
+   "type": "mcq",
+   "level": "Warm-up",
+   "title": "The default retention",
+   "prompt": "You create a CloudWatch log group and never set retention. What happens to the logs?",
+   "options": [
+    {
+     "text": "They are kept indefinitely and billed for storage",
+     "correct": true,
+     "why": "The default is Never Expire. Setting a retention is a cost decision, not a compliance one."
+    },
+    {
+     "text": "They expire after 30 days",
+     "correct": false,
+     "why": "30 days is a common choice, not the default."
+    },
+    {
+     "text": "They are deleted after 7 days",
+     "correct": false,
+     "why": "No."
+    }
+   ],
+   "hint": "The AWS limits page on this site has this row with its source."
+  },
+  {
+   "id": "1c-6-w2",
+   "type": "mcq",
+   "level": "Core",
+   "title": "Metric or log",
+   "prompt": "You need to alert when p99 latency crosses 800 ms for five minutes. What do you alarm on?",
+   "options": [
+    {
+     "text": "A CloudWatch metric with an alarm on the p99 statistic",
+     "correct": true,
+     "why": "Alarms evaluate metrics over periods. Logs are for the detail you read after the alarm fires."
+    },
+    {
+     "text": "A log filter that counts matching lines",
+     "correct": false,
+     "why": "Metric filters can create metrics, but the direct signal here is already a metric."
+    },
+    {
+     "text": "A dashboard widget",
+     "correct": false,
+     "why": "Dashboards show, they do not alert."
+    }
+   ],
+   "hint": null
+  },
+  {
+   "id": "1c-6-w3",
+   "type": "mcq",
+   "level": "Twist",
+   "title": "First move in a triage",
+   "prompt": "Users report 500s from an API behind API Gateway and Lambda. What is the first thing to check?",
+   "options": [
+    {
+     "text": "Which layer is failing: API Gateway 5XX, Lambda errors or throttles, or the downstream dependency",
+     "correct": true,
+     "why": "The error source decides the fix. Throttles look like 500s to the caller but are a capacity problem, not a code bug."
+    },
+    {
+     "text": "Redeploy the Lambda function",
+     "correct": false,
+     "why": "Redeploying before knowing the layer can turn a capacity problem into an outage."
+    },
+    {
+     "text": "Increase the Lambda memory",
+     "correct": false,
+     "why": "That is one hypothesis, not the first diagnostic step."
+    }
+   ],
+   "hint": null
+  }
+ ]
+}
