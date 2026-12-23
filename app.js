@@ -324,7 +324,7 @@
           var mods = start.modules.filter(function (mod) { return mod.id.indexOf(letter) === 0; });
           return '<a class="group-chip" href="#/book/start/m/' + esc(mods.length ? mods[0].slug : '') + '">' +
             '<strong>' + esc(label) + '</strong><span>' + mods.length + ' lessons</span></a>';
-        }).join('') + '</div>' +
+        }).join('') + '<a class="group-chip" href="fastapi-guide/"><strong>FastAPI guide</strong><span>10 sittings &middot; new</span></a>' + '</div>' +
         '<div class="callout tight"><p>Read one lesson, then close the answer and try both drills. If a drill needs you to run code, run it: the output on the page is what actually printed.</p></div>';
     }
 
