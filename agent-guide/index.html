@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobScout · build a job-search agent in pure Python</title>
+<meta name="description" content="A step-by-step, plain-English tutorial: build a job-search and shortlist agent in pure Python with requests, sqlite3 and one optional free-tier LLM call. Nine steps, runnable code, no frameworks.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' font-weight='bold' fill='%234cc2ff' text-anchor='middle'%3Ejs%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#0e141b; --panel:#121a23; --panel2:#16202b;
+  --line:#1f2b38; --line2:#2a3948;
+  --text:#dbe4ee; --dim:#93a4b7; --dimmer:#6f8093;
+  --accent:#4cc2ff; --accent2:#8ee6a4; --warn:#ffb454; --bad:#ff7a7a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+img,svg{max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.2;margin:0;letter-spacing:-.01em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px}
+strong{color:#fff;font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:#101820;border:1px solid var(--line);
+  padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+
+.topbar{position:fixed;inset:0 0 auto 0;height:52px;z-index:40;background:rgba(11,15,20,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.brand span{color:var(--accent)}
+.topmeta{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:120px;flex:0 0 auto}
+.track{width:110px;height:6px;border-radius:99px;background:#1b2531;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#4cc2ff,#8ee6a4);transition:width .25s ease}
+.pcount{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+.shell{max-width:1200px;margin:0 auto;padding:52px 18px 0;display:grid;
+  grid-template-columns:246px minmax(0,1fr);gap:34px;align-items:start}
+.side{position:sticky;top:52px;max-height:calc(100vh - 52px);overflow:auto;padding:22px 0 40px}
+.side h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dimmer);margin:0 0 10px}
+.toc{list-style:none;margin:0 0 22px;padding:0;font-size:13.5px}
+.toc li{margin:0}
+.toc a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:7px;color:var(--dim)}
+.toc a:hover{background:var(--panel);text-decoration:none;color:var(--text)}
+.toc a.on{background:var(--panel2);color:#fff}
+.toc .n{font-family:var(--mono);font-size:11px;color:var(--dimmer);flex:0 0 14px}
+.toc a.done .n{color:var(--accent2)}
+.sidenote{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font-size:13px;color:var(--dim)}
+.sidenote h4{margin-bottom:8px}
+.sidenote p{margin:0 0 9px}
+.sidenote p:last-child{margin:0}
+main{min-width:0;padding-bottom:70px}
+
+.hero{padding:14px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 12px}
+.hero h1{font-size:clamp(27px,4vw,40px);font-weight:700;letter-spacing:-.025em;max-width:24em}
+.hero .sub{margin-top:14px;font-size:17px;color:#b9c6d4;max-width:44em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:22px 0 0}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 13px}
+.fact b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin-bottom:5px;font-weight:600}
+.fact span{font-size:13.5px;color:var(--text)}
+
+.step{border-bottom:1px solid var(--line);padding:34px 0 30px;scroll-margin-top:64px}
+.stephead{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.stepnum{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);
+  display:grid;place-items:center;font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:700}
+.stephead h2{font-size:clamp(20px,2.6vw,26px);font-weight:650;letter-spacing:-.02em}
+.stephead .oneline{font-size:14px;color:var(--dim);margin-top:5px}
+.done-wrap{margin-left:auto;flex:0 0 auto}
+.donebox{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);
+  background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 11px;cursor:pointer;user-select:none}
+.donebox input{accent-color:#4cc2ff;width:14px;height:14px;margin:0;cursor:pointer}
+.donebox.checked{color:var(--accent2);border-color:#25553c;background:#0f1f18}
+.part{margin:22px 0 0}
+.part>h3{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;font-weight:650}
+.part>h3 i{font-style:normal;color:var(--dimmer);letter-spacing:0;text-transform:none;font-size:12px;margin-left:7px}
+
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.55;margin:0;overflow-x:auto;max-width:100%;
+  white-space:pre;tab-size:2}
+.flow{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:#a9bccd;margin:0 0 12px}
+.code{margin:0 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1017}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#131c26;
+  border-bottom:1px solid var(--line);padding:7px 10px 7px 13px}
+.fname{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.copy{font:inherit;font-size:12px;color:var(--dim);background:#1a242f;border:1px solid var(--line2);
+  border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.copy:hover{color:#fff;border-color:#3a4d60}
+.copy.ok{color:#8ee6a4;border-color:#2c6446}
+.code pre{padding:13px 15px;color:#cfe0ee}
+.out{background:#08130d;border:1px solid #17362a;border-radius:10px;padding:13px 15px;color:#a6e3bd;margin:0 0 8px}
+.caption{font-size:12.5px;color:var(--dimmer);margin:0 0 12px}
+
+.note,.warnbox,.tip{border-radius:10px;padding:13px 15px;margin:0 0 14px;font-size:14.5px}
+.note{background:#0d1a24;border:1px solid #1d3a4d}
+.note b,.warnbox b,.tip b{color:#fff}
+.warnbox{background:#231a0d;border:1px solid #4a3418}
+.tip{background:#0f1f18;border:1px solid #24503a}
+.note p:last-child,.warnbox p:last-child,.tip p:last-child{margin:0}
+
+ol.walk{counter-reset:w;list-style:none;padding:0;margin:0 0 8px}
+ol.walk li{counter-increment:w;position:relative;padding-left:34px;margin:0 0 11px;font-size:14.5px;color:#c6d4e1}
+ol.walk li::before{content:counter(w);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:6px;
+  background:var(--panel2);border:1px solid var(--line2);color:var(--accent);font-family:var(--mono);
+  font-size:11px;display:grid;place-items:center}
+ol.walk code{font-size:.85em}
+
+.tblwrap{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dimmer);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{font-size:12px}
+
+.try{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin:0}
+.try h4{font-size:14px;margin:0 0 8px;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0 0}
+.tbtn{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;cursor:pointer;
+  background:#1a242f;color:var(--text);border:1px solid var(--line2)}
+.tbtn:hover{border-color:#3a4d60}
+.tbtn[aria-expanded="true"]{background:#12303f;border-color:#2a6a86;color:#dff3ff}
+.reveal{margin-top:11px;border-top:1px dashed var(--line2);padding-top:11px;font-size:14px;color:#c6d4e1}
+.reveal[hidden]{display:none}
+.reveal pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-top:8px;color:#cfe0ee}
+
+.widget{background:linear-gradient(180deg,#101a24,#0d151d);border:1px solid var(--line2);border-radius:14px;
+  padding:16px;margin:18px 0 0}
+.wtitle{display:flex;align-items:center;gap:9px;margin-bottom:4px;flex-wrap:wrap}
+.wtitle h3{font-size:16px}
+.badge{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#0b0f14;background:var(--accent);
+  border-radius:99px;padding:2px 8px;font-weight:700}
+.wsub{font-size:13px;color:var(--dim);margin:0 0 13px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}
+.chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;
+  background:#16212c;border:1px solid var(--line2);color:var(--dim)}
+.chip[aria-pressed="true"]{background:#12303f;border-color:#2a6a86;color:#dff3ff}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+.wpane{background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+.wpane h4{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin:0 0 8px}
+.wpane pre{font-size:11.5px;max-height:300px;overflow:auto;color:#cfe0ee}
+/* the model's reply is prose in a JSON costume: let it grow and wrap, never clip */
+#filt-llm{max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;
+  font-size:12px;line-height:1.6}
+.kv{font-family:var(--mono);font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}
+.kv dt{color:var(--accent)}
+.kv dd{margin:0;color:#cfe0ee;overflow-wrap:anywhere}
+.arrow{color:var(--dimmer)}
+.verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13px}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);background:#16212c;color:var(--dim)}
+.pill.ok{background:#0f2a1c;border-color:#2c6446;color:#9ff0bb}
+.pill.no{background:#2a1414;border-color:#6a2c2c;color:#ffb3b3}
+.pill.flag{background:#2a2210;border-color:#6a532c;color:#ffd79a}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sdot{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:#16212c;color:var(--dim);
+  font-family:var(--mono);font-size:11.5px;cursor:pointer;display:grid;place-items:center}
+.sdot[aria-current="true"]{background:#12303f;border-color:#2a6a86;color:#dff3ff}
+.sdot.done{color:var(--accent2)}
+.steplabel{font-size:13px;color:#fff;margin:0 0 8px}
+.wfoot{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;font-size:13px;color:var(--dimmer)}
+footer h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+footer ul{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px}
+footer code{font-size:11.5px}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding-top:52px}
+  .side{position:static;max-height:none;overflow:visible;padding:16px 0 0;border-bottom:1px solid var(--line)}
+  .toc{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;margin-bottom:14px}
+  .toc a{white-space:nowrap;background:var(--panel);border:1px solid var(--line);padding:5px 10px;font-size:12.5px}
+  .sidenote{margin-bottom:16px}
+  .wgrid{grid-template-columns:minmax(0,1fr)}
+  .stephead{flex-wrap:wrap}
+  .done-wrap{margin-left:0;width:100%}
+  .topmeta{display:none}
+  .track{width:76px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">job<span>scout</span></span>
+  <span class="topmeta">build a job-search agent in pure Python</span>
+  <div class="progress">
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <span class="pcount" id="pcount">0/9 done</span>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <h4>Steps</h4>
+    <ul class="toc" id="toc">
+      <li><a href="#step-0"><span class="n">0</span><span class="t">What an agent is</span></a></li>
+      <li><a href="#step-1"><span class="n">1</span><span class="t">Config files</span></a></li>
+      <li><a href="#step-2"><span class="n">2</span><span class="t">ATS fetchers</span></a></li>
+      <li><a href="#step-3"><span class="n">3</span><span class="t">SQLite state</span></a></li>
+      <li><a href="#step-4"><span class="n">4</span><span class="t">Filter and score</span></a></li>
+      <li><a href="#step-5"><span class="n">5</span><span class="t">LLM scoring</span></a></li>
+      <li><a href="#step-6"><span class="n">6</span><span class="t">Shortlist export</span></a></li>
+      <li><a href="#step-7"><span class="n">7</span><span class="t">Agent loop</span></a></li>
+      <li><a href="#step-8"><span class="n">8</span><span class="t">Logs, cron, tests</span></a></li>
+    </ul>
+    <div class="sidenote">
+      <h4>Gated portals, no scraping</h4>
+      <p>LinkedIn and Naukri have no public job API. Scraping them breaks their terms and can cost you the account you actually apply with, so this agent never touches them.</p>
+      <p>Instead: paste a job URL into <code>manual_jobs.json</code>, or forward the alert email and paste its text. Same pipeline, no ban risk.</p>
+    </div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">Tutorial · 9 steps · pure Python</p>
+      <h1>JobScout: a job-search and shortlist agent you can explain in an interview</h1>
+      <p class="sub">You will build a small program that reads public job-board feeds, keeps what is new in SQLite, filters and scores it, asks a free-tier model for a second opinion, and writes a shortlist you apply to yourself. Every file is runnable, and every output on this page came from a real run.</p>
+      <div class="facts">
+        <div class="fact"><b>You need</b><span>Python 3.10+, <code>pip install requests pytest</code>. A free Gemini key is optional.</span></div>
+        <div class="fact"><b>You get</b><span>10 Python files, 3 JSON fixtures, 9 tests, and two files you read each morning.</span></div>
+        <div class="fact"><b>No frameworks</b><span><code>requests</code>, <code>sqlite3</code>, <code>json</code>, <code>csv</code>, <code>re</code>, <code>html</code>. No LangChain, no CrewAI.</span></div>
+        <div class="fact"><b>Never</b><span>No LinkedIn/Naukri scraping. No auto-apply. Nothing is submitted without you.</span></div>
+      </div>
+    </section>
+
+    <section class="step" id="intro">
+      <div class="part" style="margin-top:0">
+        <h3>Read this first</h3>
+        <p>This page follows the order you would actually build the program: files first, then the parts that can be tested offline, then the one part that needs a model. Each step has the same seven sections, so you always know where you are: <strong>why it exists</strong>, <strong>the jargon</strong>, <strong>the code</strong>, <strong>a line-by-line walkthrough</strong>, <strong>the exact output</strong>, <strong>the mistakes</strong>, and <strong>something small to try yourself</strong>.</p>
+        <div class="note">
+          <p><b>Where the outputs come from.</b> Every "Expected output" block on this page is a copy of a real terminal run on Python 3.10, in mock mode, with the fixtures in <code>fixtures/</code>. Timestamps, <code>pytest</code> durations and absolute paths are the only things that change when you run it yourself. If a number on this page disagrees with your run, your run is right.</p>
+        </div>
+        <div class="warnbox">
+          <p><b>What this program is not.</b> It does not log in anywhere, it does not scrape LinkedIn or Naukri, and it does not submit applications. Those three are the line between a tool that helps you and a tool that gets your account banned or puts a lie on your CV. Step 0 explains where the line sits and why.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 0 ================= -->
+    <section class="step" id="step-0">
+      <div class="stephead">
+        <div class="stepnum">0</div>
+        <div>
+          <h2>What an "agent" actually is</h2>
+          <div class="oneline">A script, a workflow and an agent are three different things. Knowing which one you built is half of an interview answer.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="0"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Almost everything people call an "AI agent" is a program with a loop: the model looks at the conversation so far, picks one tool to call, your code runs that tool, the result goes back into the conversation, and it repeats until the model says it is finished. The model never touches your files or the internet itself. It only ever asks your code to do something, and your code decides whether to agree.</p>
+        <p>That distinction is the whole tutorial. JobScout does the boring part with plain Python (fetch, dedupe, filter, score) and uses a model only where language understanding is genuinely needed (reading a job description and judging fit). You will build it as a deterministic pipeline first, because a pipeline you can test beats an agent you cannot debug, and then wrap the same functions in a tool-calling loop in Step 7.</p>
+        <pre class="flow" data-flow="1"></pre>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Shape</th><th>Who decides what happens next</th><th>When you want it</th></tr></thead>
+            <tbody>
+              <tr><td><b>Plain script</b></td><td>Nobody. Lines run top to bottom.</td><td>Fixed, known steps: download a file, parse it, save it.</td></tr>
+              <tr><td><b>Deterministic pipeline</b></td><td>Your code, with rules and thresholds you wrote.</td><td>The decision must be explainable and repeatable: filtering, scoring, dedupe.</td></tr>
+              <tr><td><b>Tool-calling agent</b></td><td>The model chooses which tool to call next.</td><td>The order is genuinely unknown up front, or the input is messy language.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warnbox">
+          <p><b>What can be automated, and what must not be.</b> Fetching public job feeds, normalising them, deduplicating, filtering, scoring, drafting bullet order: all fine, all reversible, all inspectable. Pressing <em>submit</em> on an application, logging into LinkedIn or Naukri with your account, or writing a skill onto your CV that you cannot defend in a call: none of that belongs in a loop. LinkedIn's and Naukri's terms forbid automated access and they enforce it with account bans, and a submitted application is not undoable. JobScout stops at a shortlist for exactly that reason.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th><th>Where you meet it here</th></tr></thead>
+            <tbody>
+              <tr><td><code>agent</code></td><td>A loop around a model where the model may call your functions before answering.</td><td>Step 7, <code>run_agent()</code></td></tr>
+              <tr><td><code>tool</code> / <code>tool call</code></td><td>A Python function the model is allowed to ask for by name, with arguments. The model asks; your code runs it.</td><td>Step 7, the <code>TOOLS</code> dict</td></tr>
+              <tr><td><code>deterministic</code></td><td>Same input, same output, every time. No randomness, no model.</td><td>Step 4, <code>filter.py</code></td></tr>
+              <tr><td><code>human-in-the-loop</code></td><td>A person makes the irreversible decision; the program only prepares it.</td><td>Step 6, the shortlist you apply from</td></tr>
+              <tr><td><code>ATS</code></td><td>Applicant Tracking System: the software a company uses to host job posts. Greenhouse, Lever and Ashby are three of them.</td><td>Step 2</td></tr>
+              <tr><td><code>endpoint</code></td><td>One URL that returns data instead of a web page. <code>/v1/boards/{token}/jobs</code> is an endpoint.</td><td>Step 2</td></tr>
+              <tr><td><code>slug</code> / <code>board token</code></td><td>The company's short name inside the ATS, the bit in the careers URL: <code>jobs.lever.co/<b>leverdemo</b></code>.</td><td>Step 1</td></tr>
+              <tr><td><code>normalisation</code></td><td>Converting three different JSON shapes into one shape your code can reason about.</td><td>Step 2, <code>make_job()</code></td></tr>
+              <tr><td><code>idempotent</code></td><td>Running it twice has the same effect as running it once. This is what makes a daily cron job safe.</td><td>Step 3, <code>INSERT OR IGNORE</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The project, and the one file you write in this step</h3>
+        <p>Create the folder exactly like this. Everything below is built in the next eight steps; <code>check_env.py</code> is the only file you need right now, and it exists so that a broken environment fails in the first minute instead of the fortieth.</p>
+        <pre class="tree" data-tree="1"></pre>
+        <div class="code" data-code="check_env.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>import sqlite3, sys, requests</code>: three imports that prove three things at once. <code>sys</code> is the interpreter itself, <code>sqlite3</code> ships with Python, and <code>requests</code> does not, so this line fails loudly if you forgot <code>pip install requests</code>.</li>
+          <li><code>sys.version.split()[0]</code>: <code>sys.version</code> looks like <code>"3.10.12 (main, ...)"</code>. Splitting on spaces and taking the first piece leaves just the number.</li>
+          <li><code>requests.__version__</code>: every library exposes its version as an attribute. Useful when a tutorial's behaviour depends on it.</li>
+          <li><code>sqlite3.sqlite_version</code>: this is the C library version, not the Python module version. It is what decides whether a SQL feature exists.</li>
+          <li>The <code>f"..."</code> strings: f-strings evaluate the expression inside the braces and paste the result into the text. No <code>+</code> and no <code>str()</code> needed.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step0"></pre>
+        <p class="caption">Python 3.10 or newer is fine for every file here. <code>requests</code> and <code>pytest</code> are the only things to install: <code>pip install requests pytest</code>.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Building an agent when a script would do.</b> If the steps are known, a pipeline is cheaper, testable and easier to explain. Adding a model to a fixed sequence adds cost and removes predictability, and an interviewer will ask why.</li>
+          <li><b>Installing into the wrong Python.</b> <code>pip install requests</code> and <code>python3 check_env.py</code> can be two different interpreters. Use a virtual environment (<code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code>) so <code>pip</code> and <code>python</code> always agree.</li>
+          <li><b>Assuming the model can browse.</b> It cannot. It can only produce text that says "please call <code>fetch_company_jobs</code>". Your code is what actually goes to the internet, which is also why your code gets to say no.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Print the folder tree from Python, without shelling out to <code>ls</code>.</h4>
+          <p>Make a file <code>tree.py</code> in <code>jobscout/</code> that prints every file under the folder, sorted, with <code>output/</code> skipped. Four or five lines is enough.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-0" aria-expanded="false" aria-controls="hint-0">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-0" aria-expanded="false" aria-controls="sol-0">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-0" hidden>
+            <p><code>pathlib.Path(".").rglob("*")</code> gives you every path under the current folder, recursively. <code>sorted()</code> makes the order stable, and <code>path.relative_to(".")</code> trims the <code>./</code> prefix so the output is readable.</p>
+          </div>
+          <div class="reveal" id="sol-0" hidden>
+<pre>from pathlib import Path
+
+root = Path(__file__).resolve().parent
+paths = sorted(p for p in root.rglob("*") if p.is_file() and "output" not in p.parts)
+for path in paths:
+    print(path.relative_to(root))</pre>
+            <p><code>__file__</code> is the path of the script itself, so <code>root</code> is the folder the script sits in, not wherever you happened to run it from. That habit saves you from the "works in my terminal" bug.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 1 ================= -->
+    <section class="step" id="step-1">
+      <div class="stephead">
+        <div class="stepnum">1</div>
+        <div>
+          <h2>Honest config files</h2>
+          <div class="oneline">Two JSON files and one small loader: what to watch, and who you actually are.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="1"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Every scraping tutorial starts with a URL buried in a function, and that is the first thing that breaks. JobScout keeps two files outside the code: <code>companies.json</code> says which companies to read, and <code>profile.json</code> says who you are and what you can honestly claim. <code>config.py</code> loads both and refuses to start if a required key is missing.</p>
+        <p>The profile is the important half. It is the only place the rest of the program is allowed to learn a skill from, which means a model cannot invent one without you being able to see where it came from. It also carries an <code>excluded_skills</code> list: things you do not want generated for you, either because you cannot defend them cold or because they would be a lie.</p>
+        <pre class="flow" data-flow="2"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>board token / site name</b></td><td>The company's identifier inside the ATS. It is the last path segment of the public careers URL, not the display name. <code>GitLab</code> is a display name; <code>gitlab</code> is the token.</td></tr>
+              <tr><td><b>watchlist</b></td><td>Just the list of companies. Small on purpose: ten good boards beat four hundred broken slugs.</td></tr>
+              <tr><td><b>validation</b></td><td>Checking the file's shape at startup and failing early with a useful message, instead of crashing in the middle of a run with <code>KeyError</code>.</td></tr>
+              <tr><td><b>excluded list</b></td><td>A denylist used by the last step as a guardrail. It is not "skills I lack"; it is "claims I never want to see generated for me".</td></tr>
+              <tr><td><b>min_match_score</b></td><td>The threshold below which a job is rejected. A number in a config file is a decision you can change in one place and explain to anyone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. Finding a company's slug, then writing the files</h3>
+        <p>Open the company's careers page and look at the URL. These are the three patterns, and the API call is built from the same word that appears in the URL:</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Careers URL you see</th><th>Source</th><th>What to put in <code>companies.json</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>boards.greenhouse.io/gitlab</code> or <code>job-boards.greenhouse.io/gitlab</code></td><td>greenhouse</td><td><code>"slug": "gitlab"</code> (the board token)</td></tr>
+              <tr><td><code>jobs.lever.co/leverdemo</code></td><td>lever</td><td><code>"slug": "leverdemo"</code> (the site name)</td></tr>
+              <tr><td><code>jobs.eu.lever.co/leverdemo</code></td><td>lever</td><td><code>"slug": "leverdemo", "eu": true</code></td></tr>
+              <tr><td><code>jobs.ashbyhq.com/ramp</code></td><td>ashby</td><td><code>"slug": "ramp"</code> (the job board name)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">If the careers page sits on the company's own domain (<code>acme.com/careers</code>) and you cannot see which ATS it uses, view the page source and search for "greenhouse", "lever" or "ashby". If none appears, it is a portal you cannot read this way; put it on the manual list instead (the sidebar note on gated portals).</p>
+        <div class="code" data-code="companies.json"></div>
+        <p>The profile is yours. Everything in it should be something you would say out loud in an interview. The one below belongs to a software engineer with about two years on Python, SQL and AWS, a notice period ending 27 March 2027, and a short list of tools they do not want claimed for them.</p>
+        <div class="code" data-code="profile.json"></div>
+        <div class="code" data-code="config.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>ROOT = Path(__file__).resolve().parent</code>: every other path is built from this, so the program works no matter which folder you run it from. <code>resolve()</code> turns a relative path into an absolute one.</li>
+          <li><code>MOCK_MODE = True</code>: one switch, read by three files. True means "use the JSON in <code>fixtures/</code>", False means "go to the internet". You will leave it True for the whole tutorial.</li>
+          <li><code>HTTP_TIMEOUT = (5, 15)</code>: a two-part timeout. Five seconds to establish a connection, fifteen to receive a reply. A single number here is the classic bug: a dead server can hang a script forever.</li>
+          <li><code>load_json()</code> opens with <code>encoding="utf-8"</code> and does <em>not</em> catch <code>JSONDecodeError</code>. A broken config file should stop the run with a stack trace that names the file, not be silently skipped.</li>
+          <li><code>load_companies()</code> checks that <code>watchlist</code> is a non-empty list, that each entry has <code>source</code>, <code>slug</code> and <code>name</code>, and that the source is one of the three we support. <code>{"source", "slug", "name"} - set(entry)</code> is set subtraction: whatever is left over is what is missing.</li>
+          <li><code>load_profile()</code> checks the keys the pipeline actually reads, so a typo in <code>profile.json</code> fails here rather than three steps later.</li>
+          <li><code>ensure_output_dir()</code> creates <code>output/</code> with <code>parents=True, exist_ok=True</code>: no error if it already exists.</li>
+          <li>The <code>__main__</code> block prints a summary. Every file in this project can be run on its own, which is how you test one piece without running the whole thing.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step1"></pre>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Putting the display name where the slug goes.</b> <code>"slug": "GitLab"</code> produces a 404 for greenhouse and an <code>{"ok": false}</code> body for Lever, because those APIs are case-sensitive. Step 2 shows what a wrong slug looks like so you recognise it.</li>
+          <li><b>Listing skills you cannot defend.</b> The profile is the source of truth for the whole program. If <code>Kubernetes</code> is in it, the model is allowed to use it, and the guardrail in Step 6 will wave it through. The list is a promise you make to yourself, not a keyword dump.</li>
+          <li><b>Keeping secrets in config.</b> No API key belongs in a file you might commit. <code>llm_scorer.py</code> reads <code>os.getenv("GEMINI_API_KEY")</code> and never writes it anywhere.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Add a fourth company, and break it on purpose.</h4>
+          <p>Add one more entry to <code>watchlist</code> with a source you know is supported. Run <code>python3 config.py</code>. Then change its <code>"source"</code> to <code>"linkedin"</code> and run it again. You should get a clear error, not a silent skip.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-1" aria-expanded="false" aria-controls="hint-1">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-1" aria-expanded="false" aria-controls="sol-1">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-1" hidden>
+            <p>The check lives in <code>load_companies()</code>: <code>if entry["source"] not in ("greenhouse", "lever", "ashby")</code>. That tuple is the allowlist. Adding <code>"linkedin"</code> to it would make the file load, but Step 2 has no fetcher for it, which is the point: unsupported sources should fail at the door.</p>
+          </div>
+          <div class="reveal" id="sol-1" hidden>
+<pre>{
+  "watchlist": [
+    { "source": "greenhouse", "slug": "gitlab",    "name": "GitLab" },
+    { "source": "lever",      "slug": "leverdemo", "name": "Lever Demo" },
+    { "source": "ashby",      "slug": "ramp",      "name": "Ramp" },
+    { "source": "greenhouse", "slug": "stripe",    "name": "Stripe" }
+  ]
+}</pre>
+            <p>With <code>"linkedin"</code> in place of <code>"greenhouse"</code> the run stops with <code>ValueError: companies.json: unknown source 'linkedin'</code>. That is the behaviour you want: the error names the file and the bad value.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 2 ================= -->
+    <section class="step" id="step-2">
+      <div class="stephead">
+        <div class="stepnum">2</div>
+        <div>
+          <h2>Fetching public ATS APIs safely</h2>
+          <div class="oneline">Three different JSON shapes in, one Job dict out. Timeouts, 429s and a mock switch so you can run it offline.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="2"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Greenhouse, Lever and Ashby each publish a public JSON endpoint for the jobs on a company's board. No login, no key, no scraping: a plain <code>GET</code> that returns JSON, the same data the careers page itself is built from. The catch is that all three use different field names for the same ideas, so the first real job of the program is to translate them into one shape the rest of the code can assume.</p>
+        <p><code>fetchers.py</code> does that in two halves per source: a <code>fetch_*</code> function that only does HTTP, and a <code>normalize_*</code> function that only does translation. That split is why the normalisers can be unit-tested from a saved JSON file without a network connection, which is what Step 8 does.</p>
+        <pre class="flow" data-flow="3"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th><th>What it means in this file</th></tr></thead>
+            <tbody>
+              <tr><td><b>endpoint</b></td><td>A URL that returns data, not a page for humans.</td><td><code>https://boards-api.greenhouse.io/v1/boards/gitlab/jobs</code></td></tr>
+              <tr><td><b>query parameter</b></td><td>The <code>?key=value</code> part of a URL that asks for a variation of the response.</td><td><code>?content=true</code> asks Greenhouse to include the full description.</td></tr>
+              <tr><td><b>status code</b></td><td>The three-digit number that comes before the body. <code>200</code> is fine, <code>404</code> is no such board, <code>429</code> is "you are being rate limited".</td><td><code>get_json()</code> checks it before parsing anything.</td></tr>
+              <tr><td><b>timeout</b></td><td>How long to wait before giving up. A pair means connect-time and read-time separately.</td><td><code>HTTP_TIMEOUT = (5, 15)</code></td></tr>
+              <tr><td><b>HTML entity</b></td><td>How <code>&lt;</code> is written inside a JSON string. Greenhouse escapes its HTML twice, so you unescape once and then strip tags.</td><td><code>clean_text()</code></td></tr>
+              <tr><td><b>normalisation</b></td><td>Mapping different names onto one. Lever's <code>text</code>, Greenhouse's <code>title</code> and Ashby's <code>title</code> all become <code>title</code>.</td><td><code>make_job()</code></td></tr>
+              <tr><td><b>mock mode</b></td><td>Reading a saved response instead of making a request, so the code path is identical but the network is not involved.</td><td><code>MOCK_MODE = True</code></td></tr>
+              <tr><td><b>rate limit</b></td><td>The server's way of saying "slow down". Retrying instantly makes it worse.</td><td>429 handling plus <code>time.sleep()</code> between companies.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <p><b>Why not just scrape LinkedIn or Naukri?</b> Both forbid automated access in their terms, both detect it, and the thing you lose when they detect it is the account you apply from. The public ATS feeds are the opposite: they are published for exactly this use. For a portal with no public feed, keep it human: copy the job URL into <code>manual_jobs.json</code>, or paste the text of the alert email you already receive. The rest of the pipeline does not care where a job dict came from.</p>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The three shapes, then the code</h3>
+        <p>These field names come from the official docs and were confirmed against live responses on 22 December 2026. Where the docs and the live response disagree, the note says so.</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Source</th><th>Request</th><th>Where the fields live</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>Greenhouse</b><br><code>docs.greenhouse.io</code></td>
+                <td><code>GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true</code></td>
+                <td>An object with <code>jobs</code> and <code>meta</code>. Each job: <code>id</code> (a number), <code>title</code>, <code>absolute_url</code>, <code>location.name</code>, <code>content</code> (HTML, escaped), <code>updated_at</code>, <code>departments</code>, <code>offices</code>.</td>
+              </tr>
+              <tr>
+                <td><b>Lever</b><br><code>github.com/lever/postings-api</code></td>
+                <td><code>GET https://api.lever.co/v0/postings/{site}?mode=json</code><br>EU boards: <code>https://api.eu.lever.co/...</code></td>
+                <td>A bare <b>array</b>, no wrapper object. Each posting: <code>id</code>, <code>text</code> (the title), <code>categories.location</code>, <code>categories.team</code>, <code>descriptionPlain</code>, <code>hostedUrl</code>, <code>applyUrl</code>, <code>workplaceType</code>. A wrong site name returns <code>{"ok": false, "error": "Document not found"}</code>, which is an object, not a list.</td>
+              </tr>
+              <tr>
+                <td><b>Ashby</b><br><code>developers.ashbyhq.com</code></td>
+                <td><code>GET https://api.ashbyhq.com/posting-api/job-board/{job_board_name}?includeCompensation=true</code></td>
+                <td>An object with <code>apiVersion</code> and <code>jobs</code>. Each job: <code>title</code>, <code>location</code>, <code>secondaryLocations</code>, <code>descriptionPlain</code>, <code>isListed</code>, <code>isRemote</code>, <code>workplaceType</code>, <code>jobUrl</code>, <code>applyUrl</code>, <code>publishedAt</code>. The docs field table does not list <code>id</code>, but live responses include one; the code uses it and falls back to <code>jobUrl</code> if it is ever missing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code" data-code="fetchers.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>clean_text()</code>: <code>html.unescape</code> turns <code>&amp;lt;p&amp;gt;</code> into <code>&lt;p&gt;</code>, the regex removes the tags, and <code>re.sub(r"\s+", " ", ...)</code> collapses the leftover whitespace. Three lines that make one description look like every other description.</li>
+          <li><code>make_job()</code>: the contract. Eight keys, and <code>str(job_id)</code> because Greenhouse sends a number while the other two send strings, and a primary key that changes type is a bug waiting to happen.</li>
+          <li><code>get_json()</code>: the only function that touches the network. It catches <code>requests.RequestException</code>, which covers timeouts, DNS failures and connection resets in one <code>except</code>.</li>
+          <li><code>if response.status_code == 429</code>: rate limiting is a normal outcome on a public API, not an exception. The function says so and returns <code>None</code> so the caller can skip one company instead of dying.</li>
+          <li><code>response.json()</code> inside its own <code>try</code>: a 200 response can still be HTML if a proxy or a login page answered. <code>ValueError</code> is what the <code>json</code> module raises for bad input.</li>
+          <li><code>normalize_greenhouse()</code>: <code>(raw.get("location") or {}).get("name")</code> is the safe way to read a nested field. If <code>location</code> is missing or null, <code>or {}</code> gives an empty dict and <code>.get</code> returns <code>None</code> instead of raising.</li>
+          <li><code>normalize_lever()</code>: it checks <code>isinstance(payload, list)</code> first. This one line is why a typo'd slug shows up as a clear warning instead of a confusing crash.</li>
+          <li><code>if raw.get("isListed") is False</code>: Ashby's own docs say an unlisted posting should only be reachable by direct link, so the fetcher skips it. <code>is False</code> rather than <code>not raw.get(...)</code> matters: a missing key must not be treated as "unlisted".</li>
+          <li><code>load_fixture()</code>: reads <code>fixtures/greenhouse_sample.json</code> and so on. The fixtures are trimmed copies of real responses, which is why the mock run exercises the same normaliser code as a live run.</li>
+          <li><code>fetch_all()</code>: loops the watchlist, dispatches to the right fetcher, prints one line per company, and calls <code>time.sleep(POLITE_DELAY_SECONDS)</code> between companies when it is really hitting the network.</li>
+          <li><code>warn()</code>: warnings go to <code>stderr</code>, data goes to <code>stdout</code>. That is what lets Step 8 pipe the JSON log lines into <code>jq</code> without warning text corrupting them.</li>
+          <li><code>MOCK_FETCHED_AT</code>: a hard-coded timestamp used only in mock mode. Without it every run would print a different <code>fetched_at</code> and you could never diff two runs.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step2"></pre>
+        <p class="caption">One Ashby posting is skipped because its <code>isListed</code> is <code>false</code>, so eight jobs come out of nine postings. The warning is on stderr, which is why it lands between the company lines in a terminal.</p>
+      </div>
+
+      <div class="widget" id="w-ats">
+        <div class="wtitle"><h3>ATS normaliser playground</h3><span class="badge">widget 1</span></div>
+        <p class="wsub">Pick a source. The left pane is the raw response shape; the right pane is the Job dict <code>make_job()</code> produces, with the path each value came from.</p>
+        <div class="chips" id="ats-chips">
+          <button class="chip" type="button" data-ats="greenhouse" aria-pressed="true">Greenhouse</button>
+          <button class="chip" type="button" data-ats="lever" aria-pressed="false">Lever</button>
+          <button class="chip" type="button" data-ats="ashby" aria-pressed="false">Ashby</button>
+        </div>
+        <div class="wgrid">
+          <div class="wpane">
+            <h4>Raw response (trimmed)</h4>
+            <pre id="ats-raw"></pre>
+          </div>
+          <div class="wpane">
+            <h4>Unified Job dict</h4>
+            <dl class="kv" id="ats-map"></dl>
+          </div>
+        </div>
+        <p class="caption" id="ats-note" style="margin-top:11px"></p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>No timeout, or one number instead of two.</b> <code>requests.get(url)</code> with no timeout can block forever on a server that accepts the connection and then says nothing. Always pass <code>timeout=(connect, read)</code>.</li>
+          <li><b>Assuming the response is a list.</b> Lever returns an array, Greenhouse and Ashby return objects, and a wrong Lever site returns an error object. Code that does <code>for job in payload</code> will iterate the keys of a dict and produce nonsense instead of failing.</li>
+          <li><b>Retrying a 429 immediately.</b> A tight retry loop turns a soft rate limit into a block. Skip the company this run, keep the pacing, and let the next scheduled run pick it up.</li>
+          <li><b>Treating <code>descriptionPlain</code> as always present.</b> Ashby and Lever send it, Greenhouse does not (it sends escaped HTML in <code>content</code>). That is exactly why every normaliser runs its text through the same cleaning function.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Count the remote jobs, without changing the normalisers.</h4>
+          <p>In a scratch file, fetch the fixtures and print how many jobs have "remote" in their location. Then print the same count for jobs whose location mentions India.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-2" aria-expanded="false" aria-controls="hint-2">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-2" aria-expanded="false" aria-controls="sol-2">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-2" hidden>
+            <p>You do not need a new fetcher. <code>fetchers.fetch_all(load_companies())</code> already returns the list, and each item has <code>location</code> as a plain string. <code>sum(1 for job in jobs if "remote" in job["location"].lower())</code> is the whole answer.</p>
+          </div>
+          <div class="reveal" id="sol-2" hidden>
+<pre>import fetchers
+from config import load_companies
+
+jobs = fetchers.fetch_all(load_companies(), verbose=False)
+remote = sum(1 for job in jobs if "remote" in job["location"].lower())
+india = sum(1 for job in jobs if "india" in job["location"].lower())
+print(f"{remote} remote, {india} in India, {len(jobs)} total")</pre>
+            <p>It prints <code>4 remote, 7 in India, 8 total</code>. The one that is neither is the London role, which Step 4 rejects on location.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 3 ================= -->
+    <section class="step" id="step-3">
+      <div class="stephead">
+        <div class="stepnum">3</div>
+        <div>
+          <h2>Deduplicating and tracking state in SQLite</h2>
+          <div class="oneline">One table, one composite primary key, four allowed statuses. This is the agent's memory.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="3"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>A list in memory disappears when the script ends. Run the same search tomorrow and you have no idea which jobs you already saw, already shortlisted, or already applied to. SQLite fixes that with one file and no server: <code>output/jobscout.db</code> survives restarts, and the database itself enforces the rule that a job can only exist once.</p>
+        <p>The trick is the primary key. <code>PRIMARY KEY (source, job_id)</code> means the pair has to be unique, so a Greenhouse job <code>4410022</code> and a Lever job <code>4410022</code> are two different rows while the same Greenhouse job seen twice is one row. <code>INSERT OR IGNORE</code> then turns "save this" into "save this if it is new", which is what makes the whole daily run idempotent.</p>
+        <pre class="flow" data-flow="4"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>SQLite</b></td><td>A whole SQL database in a single file, built into Python as <code>sqlite3</code>. No server, no install, no password.</td></tr>
+              <tr><td><b>table / row / column</b></td><td>A table is a spreadsheet: rows are jobs, columns are fields. The <code>jobs</code> table has eleven columns.</td></tr>
+              <tr><td><b>primary key</b></td><td>The column or pair of columns that identifies a row. The database refuses duplicates on it.</td></tr>
+              <tr><td><b>composite key</b></td><td>A primary key made of more than one column. Here: <code>(source, job_id)</code>.</td></tr>
+              <tr><td><b>INSERT OR IGNORE</b></td><td>"Insert this row; if it would break a uniqueness rule, do nothing instead of raising." Returns <code>rowcount == 1</code> when it actually inserted.</td></tr>
+              <tr><td><b>parameterised query</b></td><td>SQL with <code>?</code> placeholders and the values passed separately. The database treats them as data, never as SQL.</td></tr>
+              <tr><td><b>SQL injection</b></td><td>What happens when you build SQL with f-strings: a company called <code>O'Brien</code> breaks the query, and a crafted value can read or delete your data.</td></tr>
+              <tr><td><b>WAL</b></td><td>Write-Ahead Logging: a journal mode that lets a read happen while a write is in progress. One line, fewer locked-file surprises.</td></tr>
+              <tr><td><b>idempotent</b></td><td>Running it twice has the same effect as running it once. This is the property that makes a cron job safe.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The code</h3>
+        <div class="code" data-code="store.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>SCHEMA</code>: <code>CREATE TABLE IF NOT EXISTS</code> means the file can be opened any number of times. Running the program on a fresh machine and on your tenth day uses the same code path.</li>
+          <li><code>status TEXT NOT NULL DEFAULT 'new'</code>: a new job is <code>new</code> until you do something about it. The default belongs in the schema, not in Python, so every insert gets it whether or not the caller remembers.</li>
+          <li><code>PRIMARY KEY (source, job_id)</code>: the two columns that identify a job. <code>source</code> is there because two companies can use the same numeric id.</li>
+          <li><code>connect()</code>: <code>row_factory = sqlite3.Row</code> makes each row behave like a dict, so <code>row["title"]</code> works and you never count column positions.</li>
+          <li><code>PRAGMA journal_mode=WAL</code>: a setting, not a query. It is what lets a long read and a write coexist without "database is locked".</li>
+          <li><code>ALLOWED_STATUS</code>: four values, checked in Python. SQLite has no enum type, so the funnel is enforced by <code>set_status()</code> raising <code>ValueError</code> on anything else.</li>
+          <li><code>save_jobs()</code>: one <code>execute</code> per job with nine <code>?</code> placeholders. <code>cursor.rowcount == 1</code> means this run genuinely inserted it; <code>0</code> means the key already existed.</li>
+          <li>The <code>else</code> branch updates <code>last_seen_at</code>. A job you have seen before is still evidence that it is still open, so the row is not thrown away, just touched.</li>
+          <li><code>connection.commit()</code> after the loop: SQLite runs inside a transaction. Without a commit, closing the program loses the writes.</li>
+          <li><code>set_status()</code>: takes <code>(source, job_id, status)</code>, validates the status, and raises <code>LookupError</code> if no row matched. A silent no-op here would hide a real bug.</li>
+          <li><code>list_jobs()</code> and <code>count_by_status()</code>: reads. <code>COUNT(*) ... GROUP BY status</code> gives you the funnel in one query.</li>
+          <li>The <code>__main__</code> demo deletes <code>output/demo.db</code> first so it prints the same numbers every time you read this page.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step3"></pre>
+        <p class="caption">Eight rows on the first run, zero on the second, with the table still holding eight. That "0" is the whole point: the second run is harmless.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Building SQL with f-strings.</b> <code>f"SELECT * FROM jobs WHERE title = '{title}'"</code> breaks on an apostrophe and is exploitable. The <code>?</code> form is shorter to write and correct by default.</li>
+          <li><b>Deduplicating in Python.</b> A <code>set()</code> of ids works until the process ends, then it is gone. Deduplication belongs where the data lives.</li>
+          <li><b>Free-text status.</b> Once "shortlisted", "Shortlisted" and "short list" are all in the table, every count is wrong. Four allowed strings, checked at the door.</li>
+          <li><b>Forgetting to commit.</b> The program looks like it worked, and the next run finds an empty table.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Write the funnel as one query.</h4>
+          <p>Using <code>store.connect()</code>, print the number of jobs in each status, then the number of distinct companies in the table. Two queries, no loops over rows in Python.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-3" aria-expanded="false" aria-controls="hint-3">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-3" aria-expanded="false" aria-controls="sol-3">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-3" hidden>
+            <p><code>GROUP BY status</code> with <code>COUNT(*)</code> gives the funnel, and <code>COUNT(DISTINCT company)</code> gives the second number. You already have <code>count_by_status()</code> for the first one.</p>
+          </div>
+          <div class="reveal" id="sol-3" hidden>
+<pre>import store
+
+connection = store.connect()
+print(store.count_by_status(connection))
+companies = connection.execute(
+    "SELECT COUNT(DISTINCT company) AS n FROM jobs"
+).fetchone()["n"]
+print(f"{companies} distinct companies")
+connection.close()</pre>
+            <p>After the Step 3 demo it prints <code>{'new': 7, 'shortlisted': 1}</code> and <code>3 distinct companies</code>. Note <code>.fetchone()["n"]</code>: the alias you gave the column in SQL is the key you read in Python.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 4 ================= -->
+    <section class="step" id="step-4">
+      <div class="stephead">
+        <div class="stepnum">4</div>
+        <div>
+          <h2>Deterministic filter and keyword scorer</h2>
+          <div class="oneline">No tokens spent yet. Rules, thresholds, and a score you can argue with.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="4"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Before a model reads anything, a few rules can throw out most of the noise: wrong role, wrong country, a "10+ years" bar you cannot meet, a stack you do not have. <code>filter.py</code> does that with plain string matching and a transparent score, and it explains every decision in the same dict as the decision itself.</p>
+        <p>Doing this first is not only about cost. A rule you wrote can be tested, diffed and explained to an interviewer in one sentence; a model's opinion cannot. The model in Step 5 then only looks at jobs that already passed a bar you control, which makes its mistakes smaller and its answers cheaper.</p>
+        <pre class="flow" data-flow="5"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th><th>In this file</th></tr></thead>
+            <tbody>
+              <tr><td><b>deterministic</b></td><td>Same input, same output, forever. No model, no randomness, no clock.</td><td>Every function in <code>filter.py</code></td></tr>
+              <tr><td><b>regex</b></td><td>A pattern language for text. <code>\d+</code> means "one or more digits".</td><td><code>YEARS_PATTERN</code></td></tr>
+              <tr><td><b>word boundary</b></td><td>The invisible edge between a word and a non-word character. <code>\bapi\b</code> matches "API" but not "capital".</td><td><code>mentions()</code>, written as <code>(?&lt;!\w)…(?!\w)</code></td></tr>
+              <tr><td><b>threshold</b></td><td>The number a score must reach to pass. One value in one config file.</td><td><code>min_match_score</code></td></tr>
+              <tr><td><b>flag vs reject</b></td><td>A flag records a concern and lets the job through; a reject stops it. They are different decisions and should not be merged.</td><td><code>seniority:</code> rejects, <code>excluded:</code> only costs points</td></tr>
+              <tr><td><b>false negative</b></td><td>A good job the filter threw away. The expensive mistake, because you never see it.</td><td>Why the thresholds are deliberately loose</td></tr>
+              <tr><td><b>transparency</b></td><td>Every point in the score has a reason string next to it.</td><td><code>reasons</code> in the verdict</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The code</h3>
+        <div class="code" data-code="filter.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>YEARS_PATTERN</code>: <code>(\d{1,2})</code> captures a number, <code>\s*\+?\s*</code> allows "3+" and "3 +", and <code>(?:-|–|to)?</code> allows a range. The <code>?:</code> makes that group non-capturing, so <code>group(1)</code> stays the first number.</li>
+          <li><code>years_required()</code>: takes the <em>highest</em> number found, ignores anything outside 1 to 20, and returns <code>0</code> when the text says "a few years". A missing bar is not a crash and not a rejection.</li>
+          <li><code>mentions()</code>: <code>(?&lt;!\w)</code> means "not preceded by a word character", <code>(?!\w)</code> means "not followed by one". Without them, <code>"api"</code> matches inside <code>"capital"</code> and every job looks like a match.</li>
+          <li><code>haystack</code>: title plus description plus location, joined once. Searching three fields separately would need three passes and three chances to disagree.</li>
+          <li><code>role_hits</code>: only the <b>title</b> is checked for role words. A description that mentions "automation" in passing should not make a sales role a match.</li>
+          <li><code>score += min(len(matched), 5)</code>: the cap stops one verbose posting from scoring 20 just by repeating your skills.</li>
+          <li><code>is_remote</code> and <code>location_ok</code>: remote counts as a location match, because a remote job has no city to check. On-site jobs must name one of your cities.</li>
+          <li><code>too_senior</code>: a hard reject, not a penalty. If the posting says 8+ years and you have two, no amount of keyword overlap makes it a real option.</li>
+          <li><code>excluded</code>: a soft penalty plus a reason. A "nice to have: Kubernetes" line should not kill an otherwise good job, but it must show up so you can judge it.</li>
+          <li><code>keep = bool(role_hits) and location_ok and not too_senior and score &gt;= min_match_score</code>: four independent conditions, written as one readable line. If you cannot read your own rule out loud, it is too clever.</li>
+          <li><code>split()</code>: attaches each verdict to a copy of the job and returns two sorted lists. <code>dict(job, verdict=verdict)</code> is the non-mutating way to add a field.</li>
+          <li>The <code>__main__</code> table prints the decision, score, years and reasons for all eight jobs, so you can audit every line without opening a debugger.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step4"></pre>
+        <p class="caption">Four kept, four rejected, and the reason column tells you why in each case. Note the Backend Engineer row: it is kept at 6 even though Kubernetes appears in the posting, because the excluded term is a penalty, not a veto. Step 6 shows why that is the right call.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Substring matching.</b> <code>if "api" in text</code> matches "capital", "rapid" and "therapist". Use word boundaries, or you will spend an evening wondering why a finance role scored 9.</li>
+          <li><b>Crashing on odd phrasing.</b> <code>int(re.search(r"(\d+) years", text).group(1))</code> raises <code>AttributeError</code> the first time a posting says "several years". Return a default and record that you had no number.</li>
+          <li><b>Sending everything to the model first.</b> It costs quota, it is slower, and it makes the cheap decisions unauditable. Filter first, then spend.</li>
+          <li><b>Treating the score as truth.</b> It is a sort key, not a verdict. The reasons next to it are what you actually read.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Loosen one threshold and see exactly what changes.</h4>
+          <p>Set <code>max_years_required</code> to <code>8</code> in <code>profile.json</code>, run <code>python3 filter.py</code>, then put it back. Which rows change, and is the change right?</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-4" aria-expanded="false" aria-controls="hint-4">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-4" aria-expanded="false" aria-controls="sol-4">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-4" hidden>
+            <p>Look at the <code>seniority:</code> reason and the <code>yrs</code> column. Two rows carry a seniority flag at the current setting: 5 years and 8 years. Raising the cap to 8 lets the 5-year role through and still rejects the 8-year one, because the comparison is <code>years &gt; max_years_required</code>.</p>
+          </div>
+          <div class="reveal" id="sol-4" hidden>
+<pre>"max_years_required": 8</pre>
+            <p>With 8 the run prints <b>5 keep, 3 reject</b>. The Senior Backend Engineer (5+ years, Bengaluru) is now kept at score 4, with the reason list <code>role:backend,location</code> and no seniority flag. The Staff Platform Engineer is still rejected, but the reason changed: at 8 years the seniority rule no longer fires, so it now fails on <code>no-role-keyword</code> and <code>location</code> instead. That is the trade you are making explicit: a looser threshold catches one more real job, and the rest of the rules still have to agree before anything gets through.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 5 ================= -->
+    <section class="step" id="step-5">
+      <div class="stephead">
+        <div class="stepnum">5</div>
+        <div>
+          <h2>Adding a free-tier LLM brain for fit scoring</h2>
+          <div class="oneline">One plain <code>requests.post</code>, strict JSON back, a mock fallback, and a rule about what never goes in the prompt.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="5"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Rules can tell you a posting mentions Python and sits in India. They cannot tell you whether "you will partner with product to shape the roadmap" means the job is mostly meetings. That judgement needs a model reading the whole posting, so this step makes exactly one call per kept job and asks for a small, fixed JSON object back.</p>
+        <p>Everything about the call is deliberately boring: <code>requests.post</code>, a bearer token from an environment variable, a two-message prompt, a JSON parser that survives fences, and a hard cap on retries. <code>MOCK_MODE = True</code> means the whole pipeline still runs with no key at all, which is how you develop without burning a daily quota.</p>
+        <pre class="flow" data-flow="6"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>API key</b></td><td>A password for a service. It goes in an environment variable (<code>os.getenv("GEMINI_API_KEY")</code>), never in a file you commit.</td></tr>
+              <tr><td><b>OpenAI-compatible</b></td><td>Gemini also accepts the request format OpenAI's SDK uses, so one <code>POST</code> with a <code>messages</code> list works without any Google-specific library.</td></tr>
+              <tr><td><b>base URL / endpoint</b></td><td><code>https://generativelanguage.googleapis.com/v1beta/openai/</code> is the base; <code>chat/completions</code> is the path appended to it, giving the full URL used below.</td></tr>
+              <tr><td><b>messages</b></td><td>A list of turns with a <code>role</code> (<code>system</code> for standing rules, <code>user</code> for the task) and <code>content</code>. The model sees the whole list on every call and remembers nothing between calls.</td></tr>
+              <tr><td><b>temperature</b></td><td>How much randomness to allow. <code>0.2</code> keeps answers close to identical between runs, which is what scoring needs.</td></tr>
+              <tr><td><b>structured output</b></td><td>Asking for JSON in a fixed shape so code can read it. Reliability comes from asking precisely and then validating, not from trusting.</td></tr>
+              <tr><td><b>tokens</b></td><td>The chunks a model reads and writes. Quota and price are measured in them, which is why Step 4 removes jobs before this step sees them.</td></tr>
+              <tr><td><b>429 / Retry-After</b></td><td>"Too many requests" plus a header saying how many seconds to wait. Respect the header instead of hammering.</td></tr>
+              <tr><td><b>overclaim check</b></td><td>An explicit field where the model states what it did not claim. Cheap to ask for, and it makes a bad answer visible.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The exact request, then the code</h3>
+        <p>Checked against <code>ai.google.dev/gemini-api/docs/openai</code>, the pricing page and the rate-limit page on 22 December 2026:</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>What</th><th>Value used here</th></tr></thead>
+            <tbody>
+              <tr><td>URL</td><td><code>POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions</code></td></tr>
+              <tr><td>Auth header</td><td><code>Authorization: Bearer $GEMINI_API_KEY</code></td></tr>
+              <tr><td>Body</td><td><code>{"model": "...", "messages": [...], "temperature": 0.2}</code></td></tr>
+              <tr><td>Reply shape</td><td><code>{"choices": [{"message": {"content": "..."}}], ...}</code>, so the text is <code>data["choices"][0]["message"]["content"]</code></td></tr>
+              <tr><td>Model</td><td><code>gemini-3.5-flash-lite</code>: the pricing page lists its free-tier input and output as "free of charge". Fallback <code>gemini-3.1-flash-lite</code>, also free of charge on the free tier.</td></tr>
+              <tr><td>Rate limits</td><td>Per project, not per key: RPM, TPM and RPD, and the docs say the numbers are not guaranteed. Your own limits are shown in AI Studio, so the code treats 429 as normal and reads <code>Retry-After</code>.</td></tr>
+              <tr><td>Free-tier catch</td><td>The pricing page says free-tier content is "used to improve our products". That one line is why the prompt carries no name, phone, email, salary or notice date.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <p><b>Why JSON in the prompt instead of <code>response_format</code>.</b> The docs show structured output through the OpenAI SDK's <code>response_format</code> with a schema. This tutorial calls the endpoint with plain <code>requests</code> and does not depend on that parameter, so the same file works against any OpenAI-compatible provider. The system prompt states the exact keys, and <code>extract_json()</code> plus <code>validate()</code> make the reply safe to read. Asking nicely is not a guarantee; checking is.</p>
+        </div>
+        <div class="code" data-code="llm_scorer.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>GEMINI_CHAT_URL</code>: one constant, so switching provider means changing one line.</li>
+          <li><code>MODEL</code> and <code>FALLBACK_MODEL</code>: two names, both free-tier. If the first starts returning 404 because a model was retired, you change the constant, not the logic.</li>
+          <li><code>SYSTEM_PROMPT</code>: the standing rules. It names the seven keys, forbids skills outside the profile, forbids the excluded list, forbids invented numbers, and says to treat the prompt as public.</li>
+          <li><code>public_profile()</code>: sends only <code>headline</code>, <code>experience_years</code>, <code>target_roles</code>, <code>skills</code> and <code>excluded_skills</code>. Name, contact details and notice dates stay on your machine.</li>
+          <li><code>build_messages()</code>: two dicts, <code>system</code> then <code>user</code>. The description is truncated at <code>MAX_DESCRIPTION_CHARS</code> so one enormous posting cannot blow the quota.</li>
+          <li><code>call_model()</code>: reads the key with <code>os.getenv</code> and returns <code>None</code> with a printed reason when it is missing. A missing key is a configuration state, not a crash.</li>
+          <li><code>for attempt in range(retries + 1)</code>: at most three attempts. On 429 it sleeps for <code>Retry-After</code> (or 2 seconds) and retries; on any other non-200 it gives up and prints the first 160 characters of the body, which is where the real error message lives.</li>
+          <li><code>data["choices"][0]["message"]["content"]</code> inside a <code>try</code>: if a proxy answers with HTML and a 200, this raises <code>KeyError</code> or <code>TypeError</code>, and the job is marked unscored instead of the run dying.</li>
+          <li><code>extract_json()</code>: strips a leading code fence, then takes everything from the first <code>{</code> to the last <code>}</code>. Models add "Sure, here you go" more often than you would like.</li>
+          <li><code>validate()</code>: checks all seven keys exist, coerces <code>fit_score</code> to a number, clamps it to 0-100, and turns anything that should be a list into one. A malformed reply becomes <code>{"error": ...}</code>, never a half-filled dict.</li>
+          <li><code>MOCK_REPLIES</code>: hand-written JSON in the exact shape the prompt asks for, keyed by job id. This is what makes a key-free run identical every time.</li>
+          <li><code>score_job()</code>: the only function the rest of the program calls. Mock or live is a parameter, so Step 7's agent does not know or care which one it is using.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step5"></pre>
+        <p class="caption">Four kept jobs, four calls in live mode. With no key set, the run prints the same numbers from the mock replies, which is how you test the pipeline before spending anything.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Hardcoding the key.</b> A key in a file ends up in a commit, and a leaked key is someone else's quota. <code>os.getenv</code>, a <code>.gitignore</code> entry, and never printing it: three habits, one minute.</li>
+          <li><b>Parsing the reply with <code>json.loads</code> and nothing else.</b> One code fence and the run dies. Strip, slice between the braces, validate the keys you need.</li>
+          <li><b>Sending the whole profile.</b> Free-tier prompts can be used to improve the provider's products. Send professional fields only, and never paste a phone number, salary figure or ID number into a posting you are scoring.</li>
+          <li><b>Retrying forever.</b> Three attempts with a wait is polite. A <code>while True</code> around a 429 is how a project gets suspended.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Feed the parser three bad replies and watch it refuse them.</h4>
+          <p>Call <code>extract_json()</code> and <code>validate()</code> with a fenced reply, a reply with chatter around the JSON, and a reply missing <code>overclaim_check</code>. Print what each returns.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-5" aria-expanded="false" aria-controls="hint-5">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-5" aria-expanded="false" aria-controls="sol-5">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-5" hidden>
+            <p><code>extract_json</code> handles the first two: it strips the fence and slices between the outermost braces. <code>validate</code> then rejects both, because the object only has <code>fit_score</code> and every other required key is missing.</p>
+          </div>
+          <div class="reveal" id="sol-5" hidden>
+<pre>import llm_scorer
+
+fenced = '```json\n{"fit_score": 70}\n```'
+chatty = 'Sure! Here is the JSON: {"fit_score": 70} Hope that helps.'
+partial = ('{"fit_score": 70, "why_fit": "x", "gaps": [], "suggested_summary_angle": "y",'
+           ' "suggested_bullets": [], "claimed_skills": []}')
+
+for label, text in [("fenced", fenced), ("chatty", chatty), ("partial", partial)]:
+    parsed = llm_scorer.extract_json(text)
+    print(label, "->", parsed, "->", llm_scorer.validate(parsed) if parsed else "no JSON")</pre>
+            <p>All three parse, and all three are rejected. The first two give <code>{'error': 'missing_keys', 'detail': [...]}</code>, and the third gives <code>detail: ['overclaim_check']</code>. A partial answer is an error, not a shortcut.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget" id="w-filter">
+        <div class="wtitle"><h3>Filter and score simulator</h3><span class="badge">widget 2</span></div>
+        <p class="wsub">Three postings from the fixtures. Switch the LLM layer on to see what it adds, and watch the guardrail catch a skill that is not in <code>profile.json</code>.</p>
+        <div class="chips" id="filt-chips"></div>
+        <div class="chips" id="filt-mode">
+          <button class="chip" type="button" data-mode="rules" aria-pressed="true">Deterministic only</button>
+          <button class="chip" type="button" data-mode="both" aria-pressed="false">Deterministic + LLM JSON</button>
+        </div>
+        <div class="verdict" id="filt-verdict"></div>
+        <div class="wgrid">
+          <div class="wpane">
+            <h4>Rule verdict (<code>filter.py</code>)</h4>
+            <div id="filt-rules"></div>
+          </div>
+          <div class="wpane">
+            <h4 id="filt-llm-title">LLM JSON (<code>llm_scorer.py</code>)</h4>
+            <pre id="filt-llm"></pre>
+          </div>
+        </div>
+        <p class="caption" id="filt-note" style="margin-top:11px"></p>
+      </div>
+    </section>
+
+    <!-- ================= STEP 6 ================= -->
+    <section class="step" id="step-6">
+      <div class="stephead">
+        <div class="stepnum">6</div>
+        <div>
+          <h2>Safe resume-tailoring drafts and the shortlist export</h2>
+          <div class="oneline">Two files you read in the morning, one guardrail that stops the model dressing you up, and no way to overwrite your resume.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="6"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>A shortlist is only useful if you can act on it in five minutes. <code>export.py</code> writes two things: <code>output/shortlist.csv</code>, which sorts and filters in any spreadsheet, and <code>output/today.md</code>, which reads well on a phone and carries the apply link, the reason, the gaps and the suggested wording for each job.</p>
+        <p>It is also the file where honesty is enforced. The model's suggestions are drafts, and every skill term it used is checked against <code>profile.json</code> before it reaches you. Anything on the excluded list, or anything not in the profile at all, gets flagged in the same row so you see it next to the job it belongs to. And the export cannot write outside <code>output/</code>, which is a structural way of saying "the master resume is not mine to touch".</p>
+        <pre class="flow" data-flow="7"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>CSV</b></td><td>Comma-separated values: one row per line, fields in quotes when they contain a comma. Every spreadsheet and every script reads it.</td></tr>
+              <tr><td><b>CSV injection</b></td><td>A cell starting with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> is a formula to Excel. A job title is attacker-controlled text, so it gets neutralised.</td></tr>
+              <tr><td><b>digest</b></td><td>A single human-readable file that summarises the run. Markdown, because it reads fine as plain text on a phone.</td></tr>
+              <tr><td><b>allowlist</b></td><td>A list of what is permitted, checked against what was produced. Here: the skills in <code>profile.json</code>.</td></tr>
+              <tr><td><b>guardrail</b></td><td>A check that runs after the model, in code, and can only be bypassed by editing the code.</td></tr>
+              <tr><td><b>path traversal</b></td><td><code>../../etc/passwd</code> style input that escapes the folder you meant to write in. <code>resolve()</code> plus a parent check stops it.</td></tr>
+              <tr><td><b>idempotent write</b></td><td>Writing the same file again produces the same bytes, so two runs do not create "today-2.md".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The code</h3>
+        <div class="code" data-code="export.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>DANGEROUS_PREFIXES</code> and <code>safe_cell()</code>: if a value starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code>, it gets a leading apostrophe so a spreadsheet shows it as text. Job titles come from the internet; treat them as hostile input.</li>
+          <li><code>safe_output_path()</code>: <code>(OUTPUT_DIR / name).resolve()</code> collapses <code>..</code>, then the code checks the parent really is <code>output/</code>. <code>"../master-resume.md"</code> raises instead of writing.</li>
+          <li><code>guardrail()</code>: first net is <code>claimed_skills</code>, the list the model said it used. Excluded term: flag. Term not in the profile: flag.</li>
+          <li>The second net is a regex scan of the model's own prose for every excluded skill. A model that forgets to list "Kubernetes" in <code>claimed_skills</code> but writes it into the summary still gets caught.</li>
+          <li><code>build_rows()</code>: one flat dict per job, because CSV is flat. <code>"; ".join(...)</code> turns lists into cells you can read.</li>
+          <li>The sort is <code>(-fit_score, -rule_score, title)</code>: model score first, rule score as the tie-break, title as the final tie-break so the order never wobbles between runs.</li>
+          <li><code>write_csv()</code>: <code>newline=""</code> is required on Windows, otherwise you get a blank line between rows. <code>extrasaction="ignore"</code> lets a row carry <code>_scoring</code> for the digest without it leaking into the CSV.</li>
+          <li><code>write_digest()</code>: builds a list of lines and joins them once. Each job gets its link, why, gaps, proposed angle and bullets, and its flags.</li>
+          <li>The footer of the digest states the contract out loud: master resume untouched, nothing submitted, everything in <code>output/</code>.</li>
+          <li><code>export_shortlist()</code>: returns the paths and the rows so the caller can log counts without re-reading the files.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step6"></pre>
+        <p class="caption">The last line is the path guard doing its job. Note the two different kinds of flag: <code>not in profile.json: pytest</code> is a skill the model reached for that you never listed, and the Kubernetes/Terraform flags are the excluded list firing twice, once from <code>claimed_skills</code> and once from the prose scan.</p>
+        <p>Here is the digest that run produced, in full:</p>
+        <pre class="out" data-doc="today.md"></pre>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Writing the tailored resume over the master.</b> One bad run and the original is gone. Write new files into <code>output/</code>, keep the master read-only in your head as well as on disk, and let the path guard enforce it.</li>
+          <li><b>Trusting the model's own honesty.</b> An <code>overclaim_check</code> field is a good signal and a terrible guarantee. The guardrail is the guarantee, because it compares against your list rather than asking the model to police itself.</li>
+          <li><b>Building CSV by hand with <code>",".join()</code>.</b> The first job title containing a comma breaks every row after it. Use the <code>csv</code> module and let it quote for you.</li>
+          <li><b>Only flagging, never reading.</b> A flag is not a failure, it is a question. The right response to "excluded skill claimed: Kubernetes" is to delete that line from the draft, not to stop the run.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Prove the export is idempotent.</h4>
+          <p>Run <code>python3 export.py</code> twice and compare the checksums of <code>output/shortlist.csv</code> and <code>output/today.md</code>. Then break the guard on purpose with a job title that starts with <code>=</code> and look at the CSV.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-6" aria-expanded="false" aria-controls="hint-6">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-6" aria-expanded="false" aria-controls="sol-6">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-6" hidden>
+            <p>Two runs give identical checksums because nothing in the output depends on the clock: the run date is passed in, the sort is total, and the mock replies are fixed. For the second half, <code>safe_cell</code> only has to see one character to react.</p>
+          </div>
+          <div class="reveal" id="sol-6" hidden>
+<pre>import export
+print(export.safe_cell("=HYPERLINK(\"http://x\",\"click\")"))
+print(export.safe_cell("Backend Engineer"))</pre>
+            <p>The first prints <code>'=HYPERLINK("http://x","click")</code> with a leading apostrophe, so a spreadsheet shows the text instead of running it. The second is unchanged. And <code>md5sum output/shortlist.csv</code> before and after a second run prints the same hash.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 7 ================= -->
+    <section class="step" id="step-7">
+      <div class="stephead">
+        <div class="stepnum">7</div>
+        <div>
+          <h2>From pipeline to a real tool-calling agent loop</h2>
+          <div class="oneline">The same four functions, now chosen by the model inside a capped while loop. This is what "agent" means.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="7"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>Steps 2 to 6 ran in a fixed order because you knew the order. An agent is what you write when you do not: a loop where the model reads the conversation so far and answers with either a tool call or a final message. Your code runs the tool, appends the result to the conversation, and asks again.</p>
+        <p>There is no magic in it. The model never executes anything; it emits a name and some arguments. Your <code>TOOLS</code> dict decides whether that name is allowed, <code>MAX_STEPS</code> decides how many times it can try, and every result goes back into <code>messages</code> so the next turn can see it. That is the whole mechanism, and it is exactly what an interviewer means when they ask how tool calling works.</p>
+        <pre class="flow" data-flow="8"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>tool schema</b></td><td>The JSON description of a function: its name, what it does, and the arguments it takes. This is what a real API sends as <code>tools</code>.</td></tr>
+              <tr><td><b>tool call</b></td><td>The model's request: <code>{"tool": "score_job", "arguments": {...}}</code>. It is data, not execution.</td></tr>
+              <tr><td><b>observation</b></td><td>The tool's return value, appended to the conversation as a <code>tool</code> message. The model's only way to learn what happened.</td></tr>
+              <tr><td><b>allowlist</b></td><td><code>if name not in TOOLS</code>. The model cannot call what is not in the dict, no matter what it writes.</td></tr>
+              <tr><td><b>step cap</b></td><td><code>MAX_STEPS = 6</code>. The loop always terminates, even if the model never says it is finished.</td></tr>
+              <tr><td><b>stateless model</b></td><td>The model keeps nothing between calls. All memory is the <code>messages</code> list you pass in, which is why it grows by two entries per step.</td></tr>
+              <tr><td><b>function calling</b></td><td>The provider-side version of the same idea: you send <code>tools</code>, the reply contains <code>tool_calls</code>. Same loop, the parsing is just done for you.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The code</h3>
+        <div class="code" data-code="agent.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>MAX_STEPS = 6</code>: the first safety rail. Not a suggestion to the model, a bound on the <code>for</code> loop.</li>
+          <li><code>STATE = {"scored": []}</code>: what the tools remember between calls. In production this would be the database; here it keeps the demo readable.</li>
+          <li><code>tool_schemas()</code>: the descriptions a real API would receive as <code>tools</code>. Writing them by hand once makes the JSON-schema shape obvious.</li>
+          <li><code>tool_fetch_company_jobs()</code>: wraps Steps 2 and 3, returns a small dict. Tool results should be short: the model pays for every character, and a 3 MB payload is worse than useless.</li>
+          <li><code>tool_search_saved_jobs()</code>: reads from SQLite and ranks by the rule score. That ranking is a design choice worth saying out loud: the model should spend its expensive calls on the best candidates first.</li>
+          <li><code>tool_score_job()</code>: rebuilds the job from the database row, runs the filter and the scorer, stores flags. Note <code>dict(row, id=row["job_id"])</code>: the database column is <code>job_id</code>, the job dict calls it <code>id</code>.</li>
+          <li><code>tool_export_shortlist()</code>: refuses to do anything if nothing was scored, then writes the files and moves the rows to <code>shortlisted</code>.</li>
+          <li><code>TOOLS</code>: the allowlist. Four names, and the loop checks membership before calling anything.</li>
+          <li><code>run_agent()</code>: the loop itself. Two starting messages, then per step: ask the model, check for <code>final</code>, check the name, run it, append two messages.</li>
+          <li><code>if "final" in turn</code>: the exit. The model says it is done, the loop returns, and no further tool runs.</li>
+          <li><code>if name not in TOOLS</code>: the rejection path. It returns an error as a normal tool result, so the model can recover, and the step is still consumed.</li>
+          <li><code>mock_model_turn()</code>: a scripted stand-in that makes the same decisions a model would, keyed off how many tool messages exist. Same loop, no key, no cost, same output every run.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step7"></pre>
+        <p class="caption">Five tool calls and a final message, in six steps. Two jobs got scored, because that is all the cap allowed: the honest lesson is that a cap is a budget, and if you want all four scored you give the agent a <code>score_jobs</code> tool that takes a list rather than a single id.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Letting the model name any function.</b> <code>globals()[name]()</code> or <code>eval()</code> turns a bad model output into arbitrary code execution. A dict of four allowed names is the whole defence.</li>
+          <li><b>No step cap.</b> Without one, a model that keeps asking for the same tool runs until your quota or your patience ends. The cap is not optional.</li>
+          <li><b>Trusting the arguments.</b> <code>{"job_id": "../../etc"}</code> is just text until your tool validates it. Every tool should treat its arguments as untrusted input, because they are.</li>
+          <li><b>Expecting the model to remember.</b> It does not. If the tool result is not in <code>messages</code>, it does not exist for the next turn, which is why every result is appended in full.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Give the agent a fifth tool and one more step.</h4>
+          <p>Add <code>count_by_status</code> that returns <code>store.count_by_status()</code>, register it in <code>TOOLS</code> and in <code>tool_schemas()</code>, and have the mock planner call it first. Watch the message count change.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-7" aria-expanded="false" aria-controls="hint-7">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-7" aria-expanded="false" aria-controls="sol-7">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-7" hidden>
+            <p>The planner decides by counting tool messages, so inserting a tool means shifting every branch by one. Easier and better: make the planner read the last tool's name instead of counting, so it stays correct when you add tools.</p>
+          </div>
+          <div class="reveal" id="sol-7" hidden>
+<pre>def tool_count_by_status():
+    connection = store.connect()
+    counts = store.count_by_status(connection)
+    connection.close()
+    return counts
+
+TOOLS["count_by_status"] = tool_count_by_status
+
+def mock_model_turn(messages):
+    tool_messages = [m for m in messages if m["role"] == "tool"]
+    if not tool_messages:
+        return {"tool": "fetch_company_jobs", "arguments": {}}
+    last = tool_messages[-1]["name"]
+    if last == "fetch_company_jobs":
+        return {"tool": "count_by_status", "arguments": {}}
+    if last == "count_by_status":
+        return {"tool": "search_saved_jobs", "arguments": {"status": "new", "limit": 5}}
+    ...</pre>
+            <p>With <code>MAX_STEPS = 7</code> the run finishes again, one step longer, and the status counts appear as a tool result in the transcript. If you leave the cap at 6, the loop stops before <code>export_shortlist</code> and the final message is "stopped: hit MAX_STEPS" - which is exactly the failure the cap is meant to make visible rather than infinite.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget" id="w-loop">
+        <div class="wtitle"><h3>Agent loop stepper</h3><span class="badge">widget 3</span></div>
+        <p class="wsub">Step through the real run from <code>agent.py</code> and watch the <code>messages</code> array grow. Each step is one model turn plus one tool result.</p>
+        <div class="stepper" id="loop-dots"></div>
+        <p class="steplabel" id="loop-label"></p>
+        <div class="wgrid">
+          <div class="wpane">
+            <h4>messages array</h4>
+            <pre id="loop-messages"></pre>
+          </div>
+          <div class="wpane">
+            <h4>What just happened</h4>
+            <div id="loop-explain"></div>
+          </div>
+        </div>
+        <div class="wfoot">
+          <button class="tbtn" type="button" id="loop-prev">Back</button>
+          <button class="tbtn" type="button" id="loop-next">Next step</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 8 ================= -->
+    <section class="step" id="step-8">
+      <div class="stephead">
+        <div class="stepnum">8</div>
+        <div>
+          <h2>Scheduling, logging and tests</h2>
+          <div class="oneline">One command for cron, JSON log lines you can grep, nine tests that never touch the network, and an answer for the interview.</div>
+        </div>
+        <div class="done-wrap">
+          <label class="donebox"><input type="checkbox" data-step="8"> Done</label>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>1. What it is, and why it exists</h3>
+        <p>A job search tool that only runs when you remember to run it is a toy. <code>run.py</code> is the single entry point a scheduler can call: it runs the whole pipeline, prints one JSON object per event, and exits with a code that tells the scheduler whether it worked.</p>
+        <p>The tests are what make this a portfolio piece rather than a script. They exercise the normalisers from saved fixtures, prove that a second run inserts nothing, and check that the guardrail catches an excluded skill. None of them needs a key, a network connection or a model, so they run in under a second and they fail for real reasons.</p>
+        <pre class="flow" data-flow="9"></pre>
+      </div>
+
+      <div class="part">
+        <h3>2. Concept breakdown</h3>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Term</th><th>Plain English</th></tr></thead>
+            <tbody>
+              <tr><td><b>structured log</b></td><td>One JSON object per line instead of a sentence. <code>grep '"event": "run_failed"'</code> then answers "did it break, and why" without reading prose.</td></tr>
+              <tr><td><b>exit code</b></td><td>The number a program returns. <code>0</code> means success; anything else is a failure. Cron and CI both read it, and nothing else.</td></tr>
+              <tr><td><b>cron</b></td><td>The Unix scheduler. Five fields: minute, hour, day of month, month, day of week.</td></tr>
+              <tr><td><b>Task Scheduler</b></td><td>The Windows equivalent, driven with <code>schtasks</code> or the GUI.</td></tr>
+              <tr><td><b>pytest</b></td><td>The test runner. It finds files named <code>test_*.py</code>, runs functions named <code>test_*</code>, and reports pass or fail.</td></tr>
+              <tr><td><b>fixture</b></td><td>Saved input for a test. Here: the same JSON files the mock mode uses, so tests and demos agree.</td></tr>
+              <tr><td><b>tmp_path</b></td><td>A pytest fixture giving each test its own empty temporary folder, so tests never share a database.</td></tr>
+              <tr><td><b>mocking</b></td><td>Replacing a real dependency with a controlled one. Here, "no network" is achieved by calling the normaliser directly instead of the fetcher.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>3. The code</h3>
+        <div class="code" data-code="run.py"></div>
+        <div class="code" data-code="tests/test_jobscout.py"></div>
+      </div>
+
+      <div class="part">
+        <h3>4. Line by line</h3>
+        <ol class="walk">
+          <li><code>log()</code>: builds one dict, stamps it with a UTC time and the event name, then <code>json.dumps</code> it. <code>ensure_ascii=False</code> keeps non-English titles readable instead of <code>\u20b9</code>.</li>
+          <li><code>run_start</code> carries <code>mock</code>: the first thing you want to know when reading yesterday's log is whether it actually hit the network.</li>
+          <li><code>fetchers.fetch_all(companies, verbose=False)</code>: the human-readable progress lines are off, so stdout stays pure JSON and can be piped into <code>jq</code>.</li>
+          <li><code>store.save_jobs()</code> then <code>log("fetch", ...)</code>: the log records both what was fetched and what was genuinely new, which are different numbers after the first day.</li>
+          <li><code>store.set_status(...)</code> inside the scoring loop: the funnel moves in the same transaction as the export decision, so the database and the CSV never disagree.</li>
+          <li><code>log("run_end", seconds=...)</code>: <code>time.perf_counter()</code> is the monotonic clock, the right one for measuring a duration.</li>
+          <li><code>except Exception as error</code> at the bottom: logs <code>run_failed</code> with the exception type and message, then <code>sys.exit(1)</code>. A crash that prints a traceback and exits 0 is invisible to cron.</li>
+          <li><code>sys.path.insert(0, str(ROOT))</code> in the test file: lets <code>pytest</code> import the modules in the parent folder. Two lines, and it works from any directory.</li>
+          <li><code>test_greenhouse_normalizer_flattens_html</code>: asserts the key set, the string id, the location and that no <code>&lt;</code> survived the cleaning. Four assertions, one behaviour.</li>
+          <li><code>test_second_run_inserts_nothing</code>: <code>tmp_path / "test.db"</code> gives the test its own database. This is the idempotency proof, in four lines.</li>
+          <li><code>test_guardrail_catches_excluded_skill</code>: the honesty rule has a test, so a future edit that weakens it fails the suite instead of quietly shipping.</li>
+          <li><code>with pytest.raises(ValueError)</code>: asserting that bad input is rejected. A test for the failure path is worth as much as a test for the happy one.</li>
+        </ol>
+      </div>
+
+      <div class="part">
+        <h3>5. Expected output</h3>
+        <pre class="out" data-out="step8"></pre>
+        <p class="caption">Two commands, nine tests, no network. The timestamps and the <code>seconds</code> value differ on your machine; everything else is identical.</p>
+        <p>To schedule it, one line in <code>crontab -e</code> (Unix) or one command in Task Scheduler (Windows):</p>
+        <div class="code" data-code="cron.txt"></div>
+        <p class="caption">Use the absolute path to the virtualenv's <code>python</code>. Cron runs with a minimal environment, so <code>python</code> on its PATH is often not the one you tested with, and <code>cd</code> first so the relative <code>output/</code> paths land where you expect.</p>
+      </div>
+
+      <div class="part">
+        <h3>6. Common mistakes</h3>
+        <ul>
+          <li><b>Cron with the wrong interpreter.</b> The classic symptom is "works in my terminal, <code>ModuleNotFoundError</code> at 7:30am". Absolute path to the venv's python, and <code>cd</code> into the project.</li>
+          <li><b>Tests that hit the network.</b> They fail when the site is down, they are slow, and they cannot prove what a real response looks like. Save one real response to <code>fixtures/</code> and test the normaliser.</li>
+          <li><b>Testing the model.</b> A test that asserts a model returns 88 will break on the next model version. Test your parsing and your guardrails; the model's opinion is not your unit test.</li>
+          <li><b>Printing and exiting 0.</b> If the scheduler cannot tell success from failure, you will find out days later. Log the failure and exit non-zero.</li>
+        </ul>
+      </div>
+
+      <div class="part">
+        <h3>7. Try it yourself</h3>
+        <div class="try">
+          <h4>Add a test for the digest, not just the CSV.</h4>
+          <p>Write a test that builds two fake kept jobs, exports them with <code>run_date="2026-01-01"</code>, and asserts that <code>today.md</code> contains no excluded skill and that the header date is the one you passed.</p>
+          <div class="btns">
+            <button class="tbtn" type="button" data-toggle="hint-8" aria-expanded="false" aria-controls="hint-8">Show hint</button>
+            <button class="tbtn" type="button" data-toggle="sol-8" aria-expanded="false" aria-controls="sol-8">Reveal solution</button>
+          </div>
+          <div class="reveal" id="hint-8" hidden>
+            <p><code>export_shortlist(kept, fetched_count, run_date=...)</code> returns <code>(csv_path, md_path, rows)</code>, so the test can read <code>md_path</code> back. A kept job needs three keys the export reads: <code>verdict</code>, <code>scoring</code>, and the job fields.</p>
+          </div>
+          <div class="reveal" id="sol-8" hidden>
+<pre>import export
+from config import load_profile
+
+PROFILE = load_profile()
+
+
+def job(title, fit):
+    return {
+        "id": "1", "source": "greenhouse", "company": "Acme", "title": title,
+        "location": "Remote, India", "url": "https://example.test/1",
+        "verdict": {"score": 7, "matched_skills": ["Python"], "missing_skills": []},
+        "scoring": {"fit_score": fit, "why_fit": "Because.", "gaps": [],
+                    "suggested_summary_angle": "Python engineer.", "suggested_bullets": []},
+        "flags": [],
+    }
+
+
+def test_digest_is_dated_and_clean():
+    kept = [job("Python Engineer", 90), job("Backend Engineer", 80)]
+    _, md_path, rows = export.export_shortlist(kept, fetched_count=2, run_date="2026-01-01")
+    text = md_path.read_text(encoding="utf-8")
+    assert "# JobScout shortlist - 2026-01-01" in text
+    assert len(rows) == 2
+    assert all(term.lower() not in text.lower() for term in PROFILE["excluded_skills"])</pre>
+            <p>Run <code>python3 -m pytest -q</code> and it goes from 9 passed to 10 passed. The value is not the assertion count: it is that "the digest never contains a skill you excluded" is now a rule the code enforces on every future edit.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="part">
+        <h3>How to explain this in 60 seconds</h3>
+        <div class="tip">
+          <p>"I built a job-search agent in pure Python to keep my own search organised. It pulls from public ATS APIs, Greenhouse, Lever and Ashby, normalises the three response shapes into one job dict, and deduplicates into SQLite with a composite primary key, so running it daily never repeats a job. Then a deterministic filter scores role, location, seniority and skill overlap with a reason string for every point, so I can audit any decision. Only jobs that pass go to a free-tier Gemini call over the OpenAI-compatible endpoint, which returns strict JSON with a fit score, gaps and a suggested CV angle. The part I care most about is the guardrail: every skill the model uses is checked against my profile, and anything on my excluded list or not in the profile is flagged before it reaches me. It exports a CSV and a markdown digest and stops there. I apply myself, because auto-submitting would mean lying about skills I cannot defend, and scraping LinkedIn would get my account banned. The tests cover the normalisers, dedupe and the guardrail, and the whole thing runs from one cron line."</p>
+          <p><b>If they push on the agent part:</b> "The pipeline is a fixed order. The agent version is the same four functions behind an allowlisted tools dict with a six-step cap; the model returns a tool name and arguments, my code runs it and appends the result to the messages array. That is the loop. The cap and the allowlist are the safety, not the model."</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <h4>Official documentation used on this page</h4>
+      <ul>
+        <li><a href="https://docs.greenhouse.io/" rel="noopener">docs.greenhouse.io</a> · job board API</li>
+        <li><a href="https://github.com/lever/postings-api" rel="noopener">github.com/lever/postings-api</a> · postings API</li>
+        <li><a href="https://developers.ashbyhq.com/" rel="noopener">developers.ashbyhq.com</a> · public job posting API</li>
+        <li><a href="https://ai.google.dev/gemini-api/docs/openai" rel="noopener">ai.google.dev/gemini-api/docs/openai</a> · OpenAI compatibility</li>
+      </ul>
+      <h4>Honest notices</h4>
+      <p>This is an unofficial study guide, not documentation from Greenhouse, Lever, Ashby or Google. Field names and endpoints were checked against those docs and against live responses on 22 December 2026; APIs change, so verify before you rely on a detail.</p>
+      <p>Model names, free-tier eligibility and rate limits are the provider's to change. The code reads the model name from one constant so a change is a one-line edit.</p>
+      <p>Nothing here scrapes LinkedIn or Naukri, and nothing submits an application. That is a deliberate limit, not a missing feature.</p>
+      <p style="margin-top:14px">Built as a personal learning project. No API keys, no tracking, no external requests from this page.</p>
+    </footer>
+  </main>
+</div>
+
+<script src="fixtures.js"></script>
+<script>
+/* ---------- render code, output and diagram blocks from fixtures.js ---------- */
+(function () {
+  var F = window.JOBScout || {};
+
+  function textInto(el, text) {
+    el.textContent = text == null ? "" : text;
+  }
+
+  document.querySelectorAll("[data-code]").forEach(function (host) {
+    var name = host.getAttribute("data-code");
+    var body = (F.files || {})[name];
+    var head = document.createElement("div");
+    head.className = "codehead";
+    var label = document.createElement("span");
+    label.className = "fname";
+    label.textContent = name;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy";
+    btn.textContent = "Copy";
+    head.appendChild(label);
+    head.appendChild(btn);
+    var pre = document.createElement("pre");
+    var code = document.createElement("code");
+    textInto(code, body);
+    pre.appendChild(code);
+    host.appendChild(head);
+    host.appendChild(pre);
+    btn.addEventListener("click", function () {
+      var text = body || "";
+      function done() {
+        btn.textContent = "Copied";
+        btn.classList.add("ok");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Press Ctrl+C"; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-out]").forEach(function (el) {
+    textInto(el, (F.outputs || {})[el.getAttribute("data-out")]);
+  });
+  document.querySelectorAll("[data-doc]").forEach(function (el) {
+    textInto(el, (F.docs || {})[el.getAttribute("data-doc")]);
+  });
+  document.querySelectorAll("[data-flow]").forEach(function (el) {
+    textInto(el, (F.flows || {})[el.getAttribute("data-flow")]);
+  });
+  document.querySelectorAll("[data-tree]").forEach(function (el) {
+    textInto(el, F.tree);
+  });
+
+  /* ---------- hint / solution toggles ---------- */
+  document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+    var id = btn.getAttribute("data-toggle");
+    var panel = document.getElementById(id);
+    if (!panel) { return; }
+    var closed = btn.textContent;
+    var opened = closed.replace(/^Show /, "Hide ").replace(/^Reveal /, "Hide ");
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      btn.textContent = open ? closed : opened;
+      panel.hidden = open;
+    });
+  });
+})();
+
+/* ---------- progress, step checkboxes, sidebar ---------- */
+(function () {
+  var KEY = "jobscout.done.v1";
+  var steps = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  }
+
+  function paint() {
+    var count = 0;
+    steps.forEach(function (n) { if (done[n]) { count++; } });
+    var bar = document.getElementById("bar");
+    var pct = Math.round((count / steps.length) * 100);
+    if (bar) { bar.style.width = pct + "%"; }
+    var label = document.getElementById("pcount");
+    if (label) { label.textContent = count + "/9 done"; }
+    document.querySelectorAll(".donebox input").forEach(function (input) {
+      var n = input.getAttribute("data-step");
+      input.checked = !!done[n];
+      input.closest(".donebox").classList.toggle("checked", !!done[n]);
+    });
+    document.querySelectorAll("#toc a").forEach(function (a) {
+      var n = (a.getAttribute("href") || "").replace("#step-", "");
+      a.classList.toggle("done", !!done[n]);
+    });
+  }
+
+  document.querySelectorAll(".donebox input").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var n = input.getAttribute("data-step");
+      if (input.checked) { done[n] = true; } else { delete done[n]; }
+      save();
+      paint();
+    });
+  });
+  paint();
+
+  /* highlight the step you are looking at */
+  if ("IntersectionObserver" in window) {
+    var links = {};
+    document.querySelectorAll("#toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && links[entry.target.id]) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove("on"); });
+          links[entry.target.id].classList.add("on");
+        }
+      });
+    }, { rootMargin: "-64px 0px -70% 0px" });
+    document.querySelectorAll("section.step").forEach(function (s) { observer.observe(s); });
+  }
+})();
+</script>
+<script>
+/* ================= widgets ================= */
+(function () {
+  var F = window.JOBScout || {};
+  var P = F.profile || {};
+
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function mentions(text, term) {
+    var re = new RegExp("(^|[^\\w])" + escRe(term) + "([^\\w]|$)", "i");
+    return re.test(String(text || ""));
+  }
+
+  function yearsRequired(text) {
+    var re = /(\d{1,2})\s*\+?\s*(?:-|\u2013|to)?\s*(\d{1,2})?\s*years?/gi;
+    var highest = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      var n = parseInt(m[1], 10);
+      if (n >= 1 && n <= 20 && n > highest) { highest = n; }
+    }
+    return highest;
+  }
+
+  function evaluate(job) {
+    var hay = [job.title, job.description, job.location].join(" ");
+    var reasons = [], score = 0;
+    var roleHits = (P.target_roles || []).filter(function (r) { return mentions(job.title, r); });
+    if (roleHits.length) { score += 2; reasons.push("role:" + roleHits[0]); }
+    var matched = (P.skills || []).filter(function (s) { return mentions(hay, s); });
+    var missing = (P.skills || []).filter(function (s) { return matched.indexOf(s) < 0; });
+    score += Math.min(matched.length, 5);
+    var isRemote = !!P.remote_ok && hay.toLowerCase().indexOf("remote") >= 0;
+    if (isRemote) { score += 1; reasons.push("remote"); }
+    var locOk = isRemote || (P.locations || []).some(function (c) { return mentions(job.location, c); });
+    if (locOk && !isRemote) { score += 1; reasons.push("location"); }
+    var years = yearsRequired(hay);
+    var tooSenior = years > P.max_years_required;
+    if (tooSenior) { score -= 3; reasons.push("seniority:" + years + "+yrs"); }
+    var excluded = (P.excluded_skills || []).filter(function (s) { return mentions(hay, s); });
+    if (excluded.length) { score -= 2; reasons.push("excluded:" + excluded[0].toLowerCase()); }
+    if (!roleHits.length) { reasons.push("no-role-keyword"); }
+    if (!locOk) { reasons.push("location-miss"); }
+    score = Math.max(score, 0);
+    var keep = roleHits.length > 0 && locOk && !tooSenior && score >= P.min_match_score;
+    return { decision: keep ? "keep" : "reject", score: score, years: years,
+             matched: matched, missing: missing, excluded: excluded, reasons: reasons };
+  }
+
+  function guardrail(scoring) {
+    var flags = [];
+    var allowed = (P.skills || []).map(function (s) { return s.toLowerCase(); });
+    var excluded = (P.excluded_skills || []).map(function (s) { return s.toLowerCase(); });
+    (scoring.claimed_skills || []).forEach(function (t) {
+      var k = String(t).trim().toLowerCase();
+      if (excluded.indexOf(k) >= 0) { flags.push("excluded skill claimed: " + t); }
+      else if (allowed.indexOf(k) < 0) { flags.push("not in profile.json: " + t); }
+    });
+    var prose = [scoring.suggested_summary_angle || ""].concat(scoring.suggested_bullets || []).join(" ");
+    (P.excluded_skills || []).forEach(function (t) {
+      if (mentions(prose, t)) {
+        var msg = "excluded skill in suggested wording: " + t;
+        if (flags.indexOf(msg) < 0) { flags.push(msg); }
+      }
+    });
+    return flags;
+  }
+
+  function pill(kind, text) {
+    var span = document.createElement("span");
+    span.className = "pill " + (kind || "");
+    span.textContent = text;
+    return span;
+  }
+
+  /* ---------- widget 1: ATS normaliser ---------- */
+  var ats = F.ats || {};
+  var atsKey = "greenhouse";
+
+  function unescapeHtml(raw) {
+    var d = document.createElement("div");
+    d.innerHTML = raw || "";
+    return d.textContent || "";
+  }
+
+  function cleanText(raw) {
+    return unescapeHtml(raw).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function mapping(key) {
+    var raw = ats[key] && ats[key].raw;
+    if (!raw) { return []; }
+    if (key === "greenhouse") {
+      var j = raw.jobs[0];
+      return [
+        ["id", String(j.id), "jobs[0].id"],
+        ["source", "greenhouse", "set by the normaliser"],
+        ["company", "GitLab", "name from companies.json"],
+        ["title", j.title, "jobs[0].title"],
+        ["location", (j.location || {}).name || "", "jobs[0].location.name"],
+        ["url", j.absolute_url, "jobs[0].absolute_url"],
+        ["description", cleanText(j.content).slice(0, 96) + "...", "jobs[0].content, unescaped then stripped"],
+        ["fetched_at", "2026-12-22T21:00:00+05:30", "MOCK_FETCHED_AT (mock) or now (live)"]
+      ];
+    }
+    if (key === "lever") {
+      var p = raw[0];
+      return [
+        ["id", p.id, "[0].id"],
+        ["source", "lever", "set by the normaliser"],
+        ["company", "Lever Demo", "name from companies.json"],
+        ["title", p.text, "[0].text  (not .title)"],
+        ["location", (p.categories || {}).location || "", "[0].categories.location"],
+        ["url", p.hostedUrl, "[0].hostedUrl"],
+        ["description", cleanText(p.descriptionPlain).slice(0, 96) + "...", "[0].descriptionPlain"],
+        ["fetched_at", "2026-12-22T21:00:00+05:30", "MOCK_FETCHED_AT (mock) or now (live)"]
+      ];
+    }
+    var a = raw.jobs[0];
+    return [
+      ["id", String(a.id), "jobs[0].id (falls back to jobUrl)"],
+      ["source", "ashby", "set by the normaliser"],
+      ["company", "Ramp", "name from companies.json"],
+      ["title", a.title, "jobs[0].title"],
+      ["location", a.location, "jobs[0].location"],
+      ["url", a.jobUrl, "jobs[0].jobUrl"],
+      ["description", cleanText(a.descriptionPlain).slice(0, 96) + "...", "jobs[0].descriptionPlain"],
+      ["fetched_at", "2026-12-22T21:00:00+05:30", "MOCK_FETCHED_AT (mock) or now (live)"]
+    ];
+  }
+
+  function paintAts() {
+    var rawEl = document.getElementById("ats-raw");
+    var mapEl = document.getElementById("ats-map");
+    var noteEl = document.getElementById("ats-note");
+    if (!rawEl || !mapEl) { return; }
+    var entry = ats[atsKey] || {};
+    rawEl.textContent = JSON.stringify(entry.raw, null, 2);
+    mapEl.textContent = "";
+    mapping(atsKey).forEach(function (row) {
+      var dt = document.createElement("dt");
+      dt.textContent = row[0];
+      var dd = document.createElement("dd");
+      dd.textContent = row[1];
+      var src = document.createElement("span");
+      src.className = "arrow";
+      src.textContent = "  <- " + row[2];
+      dd.appendChild(src);
+      mapEl.appendChild(dt);
+      mapEl.appendChild(dd);
+    });
+    if (noteEl) { noteEl.textContent = entry.note || ""; }
+    document.querySelectorAll("#ats-chips .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-ats") === atsKey ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll("#ats-chips .chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      atsKey = btn.getAttribute("data-ats");
+      paintAts();
+    });
+  });
+  paintAts();
+
+  /* ---------- widget 2: filter and score ---------- */
+  var samples = F.samples || [];
+  var sampleKey = samples.length ? samples[0].key : null;
+  var mode = "rules";
+
+  function paintFilter() {
+    var sample = null;
+    samples.forEach(function (s) { if (s.key === sampleKey) { sample = s; } });
+    if (!sample) { return; }
+    var verdict = evaluate(sample.job);
+    var flags = sample.llm ? guardrail(sample.llm) : [];
+
+    var chips = document.getElementById("filt-chips");
+    chips.textContent = "";
+    samples.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = s.label;
+      b.setAttribute("aria-pressed", s.key === sampleKey ? "true" : "false");
+      b.addEventListener("click", function () { sampleKey = s.key; paintFilter(); });
+      chips.appendChild(b);
+    });
+
+    document.querySelectorAll("#filt-mode .chip").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false");
+    });
+
+    var v = document.getElementById("filt-verdict");
+    v.textContent = "";
+    v.appendChild(pill(verdict.decision === "keep" ? "ok" : "no", verdict.decision.toUpperCase()));
+    v.appendChild(pill("", "rule score " + verdict.score));
+    v.appendChild(pill("", "years stated: " + (verdict.years || "none")));
+    if (mode === "both" && sample.llm) {
+      v.appendChild(pill("", "fit " + sample.llm.fit_score + "/100"));
+      flags.forEach(function (f) { v.appendChild(pill("flag", f)); });
+      if (!flags.length) { v.appendChild(pill("ok", "guardrail: clean")); }
+    }
+
+    var rules = document.getElementById("filt-rules");
+    rules.textContent = "";
+    var rows = [
+      ["reasons", verdict.reasons.join(", ")],
+      ["matched", verdict.matched.join(", ") || "none"],
+      ["missing", verdict.missing.slice(0, 6).join(", ") + (verdict.missing.length > 6 ? ", ..." : "")],
+      ["excluded found", verdict.excluded.join(", ") || "none"]
+    ];
+    var dl = document.createElement("dl");
+    dl.className = "kv";
+    rows.forEach(function (r) {
+      var dt = document.createElement("dt");
+      dt.textContent = r[0];
+      var dd = document.createElement("dd");
+      dd.textContent = r[1];
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    });
+    rules.appendChild(dl);
+
+    var llmEl = document.getElementById("filt-llm");
+    var titleEl = document.getElementById("filt-llm-title");
+    var noteEl = document.getElementById("filt-note");
+    if (mode === "rules") {
+      titleEl.textContent = "LLM JSON (llm_scorer.py) - switched off";
+      llmEl.textContent = "Deterministic only: no model call, no tokens.\n\n"
+        + (verdict.decision === "keep"
+            ? "This job passes the rules, so it would go on to Step 5 and cost one call."
+            : "This job fails the rules, so it never reaches the model. That is the saving.");
+      if (noteEl) { noteEl.textContent = sample.note || ""; }
+    } else {
+      titleEl.textContent = "LLM JSON (llm_scorer.py)";
+      if (!sample.llm) {
+        llmEl.textContent = "No call was made: the deterministic filter rejected this job first, so there is no fit score and nothing to guardrail.";
+        if (noteEl) { noteEl.textContent = "A rejected job costs zero tokens. Step 4 exists to make that true."; }
+      } else {
+        llmEl.textContent = JSON.stringify(sample.llm, null, 2);
+        if (noteEl) { noteEl.textContent = sample.note || ""; }
+      }
+    }
+  }
+
+  document.querySelectorAll("#filt-mode .chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      mode = btn.getAttribute("data-mode");
+      paintFilter();
+    });
+  });
+  paintFilter();
+
+  /* ---------- widget 3: agent loop stepper ---------- */
+  var loop = F.loop || [];
+  var at = 0;
+
+  function paintLoop() {
+    if (!loop.length) { return; }
+    var state = loop[at];
+    var dots = document.getElementById("loop-dots");
+    dots.textContent = "";
+    loop.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sdot" + (i === at ? "" : (i < at ? " done" : ""));
+      b.textContent = String(i);
+      b.setAttribute("aria-current", i === at ? "true" : "false");
+      b.setAttribute("aria-label", "Step " + i + ": " + s.label);
+      b.addEventListener("click", function () { at = i; paintLoop(); });
+      dots.appendChild(b);
+    });
+    document.getElementById("loop-label").textContent = "Step " + at + ": " + state.label;
+    document.getElementById("loop-messages").textContent = JSON.stringify(state.messages, null, 2);
+    var ex = document.getElementById("loop-explain");
+    ex.textContent = "";
+    var ul = document.createElement("ul");
+    ul.style.margin = "0";
+    ul.style.paddingLeft = "18px";
+    state.explain.forEach(function (line) {
+      var li = document.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    });
+    ex.appendChild(ul);
+    document.getElementById("loop-prev").disabled = at === 0;
+    document.getElementById("loop-next").disabled = at === loop.length - 1;
+  }
+
+  var prev = document.getElementById("loop-prev");
+  var next = document.getElementById("loop-next");
+  if (prev) { prev.addEventListener("click", function () { if (at > 0) { at--; paintLoop(); } }); }
+  if (next) { next.addEventListener("click", function () { if (at < loop.length - 1) { at++; paintLoop(); } }); }
+  paintLoop();
+})();
+</script>
+</body>
+</html>
