@@ -510,3 +510,23 @@ footer.site {
   .mock { padding: 0; }
   .mock-box { border-radius: 0; min-height: 100%; max-width: none; }
 }
+
+.panel .note {
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+  padding-left: 9px;
+  margin: -4px 0 12px;
+  max-width: 74ch;
+}
+
+.panel .flag {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--learning);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 0 0 12px;
+}
