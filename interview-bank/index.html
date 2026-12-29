@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>interview bank · practice questions for a 1-3 year backend role</title>
+    <meta name="description" content="A practice bank of interview questions for 1-3 year Python backend, API integration and automation roles. Answers stay hidden until you have answered out loud, with a hint, the full answer, the follow-up trap, and a self rating kept in this browser." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' font-weight='bold' fill='%234cc2ff' text-anchor='middle'%3Eib%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <a class="brand" href="https://vejjukrishnasairuthvik.github.io/prep/">interview bank<span>.</span></a>
+          <span class="brand-sub">Python backend &middot; API integration &middot; automation &middot; 1-3 years</span>
+        </div>
+        <div class="progress-row">
+          <div class="bar" id="bar" role="progressbar" aria-label="Questions rated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="bar-fill"></i>
+          </div>
+          <span class="progress-text" id="progress-text">0 / 0 rated</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="lede">
+        <span id="total-count">0</span> questions across five levels. Every answer is closed until you open it: say your
+        answer out loud first, then check it against the full answer and the follow-up trap. Rate yourself honestly and
+        the weak ones come back in the filter.
+      </p>
+
+      <div class="filters">
+        <button class="btn" type="button" data-act="filter" data-filter="all" aria-pressed="true">All</button>
+        <button class="btn" type="button" data-act="filter" data-filter="defend" aria-pressed="false">Defend Today</button>
+        <button class="btn" type="button" data-act="filter" data-filter="learning" aria-pressed="false">Learning</button>
+        <button class="btn" type="button" data-act="filter" data-filter="weak" aria-pressed="false">Shaky &amp; blank</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" type="button" data-act="mock">Mock question</button>
+      </div>
+
+      <nav class="level-nav" id="level-nav" aria-label="Levels"></nav>
+
+      <div id="levels"></div>
+      <p class="empty" id="empty" hidden>Nothing matches this filter. Rate a few questions, or switch back to All.</p>
+
+      <footer class="site">
+        Questions are written for a 1-3 year backend interview: screening stories, core Python and SQL, production
+        debugging, target skills, and coding prompts. Level 4 is badged Learning on purpose - it is material to learn,
+        not to claim. Ratings are stored in this browser only; nothing is sent anywhere.
+      </footer>
+    </main>
+
+    <div class="mock" id="mock" hidden role="dialog" aria-modal="true" aria-label="Mock question">
+      <div class="mock-box">
+        <div class="mock-top">
+          <strong>Mock question</strong>
+          <span class="mock-count" id="mock-count"></span>
+          <button class="btn" type="button" data-act="mock-close">Close</button>
+        </div>
+        <div id="mock-body"></div>
+        <div class="mock-foot">
+          <button class="btn btn-primary" type="button" data-act="mock-next">Shuffle &middot; next question</button>
+          <button class="btn" type="button" data-act="mock-close">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <p style="padding: 24px">This page builds its cards in the browser. Turn JavaScript on to use it.</p>
+    </noscript>
+    <script src="app.js" defer></script>
+  </body>
+</html>
