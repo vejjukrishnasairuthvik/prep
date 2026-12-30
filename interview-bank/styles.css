@@ -15,6 +15,7 @@
   --medium: #d29922;
   --scenario: #a371f7;
   --defend: #1f6feb;
+  --verify: #8957e5;
   --learning: #bf6a02;
   --ready: #2ea043;
   --shaky: #d29922;
@@ -274,6 +275,7 @@ section.level { margin: 0 0 34px; scroll-margin-top: 120px; }
 .badge.scenario { color: var(--scenario); border-color: color-mix(in srgb, var(--scenario) 45%, transparent); background: color-mix(in srgb, var(--scenario) 12%, transparent); }
 
 .badge.defend { color: #fff; background: var(--defend); border-color: var(--defend); }
+.badge.verify { color: #fff; background: var(--verify); border-color: var(--verify); }
 .badge.learning { color: #fff; background: var(--learning); border-color: var(--learning); }
 
 .card-num {
